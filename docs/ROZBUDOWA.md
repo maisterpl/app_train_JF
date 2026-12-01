@@ -1,6 +1,6 @@
 # Rozbudowa aplikacji — analiza i plan techniczny
 
-Stan prac: etap 1. Etapy 2–6 wymagają osobnej akceptacji. Niczego nie opublikowano ani nie uruchomiono usług płatnych.
+Stan prac: etapy 1 i 2. Kalendarz zatwierdzony i zapisany w commicie `d319ab0`. Etap 2 do weryfikacji. Etapy 3–6 wymagają osobnej akceptacji. Niczego nie opublikowano ani nie uruchomiono usług płatnych.
 
 ## Obecna architektura
 
@@ -81,6 +81,26 @@ Planowanie fazy: data rozpoczęcia, 1–52 tygodni, przypisanie wybranego własn
 Kalendarz jest lokalny, nie synchronizuje urządzeń i nie wysyła powiadomień. Pełne przypomnienia są osobnym etapem. Bibliotekę faz zapisuje się najpierw jako własny plan, aby określić ćwiczenia i serie. Statystyki mają opisane wyżej umowne zasady, a sesje z nieznanymi celami są częściowe zamiast fałszywie kompletne. Testy przeglądarkowe emulują rozmiar ekranu; nie zastępują fizycznego Androida.
 
 Po akceptacji etapu 1 następny będzie etap 2: rozwijany plan i trwała ochrona niezapisanych wartości formularza.
+
+## Etap 2 — rozwijany plan i szkice formularza
+
+Aktywna sesja ma domyślnie zwinięte natywne `details` „Plan dzisiejszego treningu”. Po rozwinięciu pokazuje nazwę sesji, wszystkie ćwiczenia w kolejności, wybraną/minimalną liczbę serii, powtórzenia albo sekundy, obciążenie lub procent 1RM/masy ciała, wykonane serie, tekstowe statusy i ogólny postęp. US zachowuje opis ciężarów poszczególnych serii. Aktualne ćwiczenie jest niebieskie i ma `aria-current=step`, zakończone zielone. Nieznana liczba serii jest jawnie oznaczona. Dodatkowe serie nie podnoszą procentu ponad 100%. Przycisk ćwiczenia korzysta z istniejącego `navigate` w transakcji IndexedDB. Samo rozwijanie nie zapisuje serii ani nie renderuje formularza od nowa.
+
+Nowy `WorkoutDrafts` zapisuje szkice w **sessionStorage konkretnej karty**, z kluczem sesji, ćwiczenia i trybu (nowa seria albo UUID edytowanej). Wybór edytowanej serii też przetrwa odświeżenie. Szkic nowej serii i poprawka istniejącej są oddzielne; zapis poprawki lub jej anulowanie przywraca wcześniejszy szkic nowej serii. Szkice przechowują UUID formularza, dzięki czemu ponowienie zapisu nie tworzy duplikatu. Nie są wynikami i nie są eksportowane w kopii JSON. Gdy zapisu sessionStorage nie można wykonać, dane pozostają w pamięci, a interfejs informuje o braku trwałości po odświeżeniu.
+
+Szkice są utrwalane przy zmianie input/change, przyciskach regulacji, przed nawigacją i opuszczeniem strony. Obsłużono także odświeżenie widoku po zapisie w drugiej karcie. Oddzielny magazyn każdej karty zapobiega nadpisywaniu jej niezapisanych wartości przez inną kartę. Wyniki nadal podlegają dotychczasowym transakcjom i regułom zapisu; ten etap nie wprowadza scalania równoczesnych poprawek tego samego wyniku.
+
+Zapis usuwa tylko szkic zapisanej nowej/edytowanej serii. Zakończenie lub usunięcie sesji czyści jej szkice. Potwierdzenie zakończenia wyraźnie informuje, że niezapisane formularze nie trafią do historii. Zmiana ćwiczenia i otwieranie planu nie zmieniają `started_at` ani `rest_until`. Stan rozwinięcia jest zachowany podczas pracy i renderowania w karcie, po odświeżeniu plan jest znów zwinięty.
+
+**Migracje:** brak nowych zmian struktury IndexedDB i brak migracji Django. Historyczne sesje oraz kopie JSON mają dotychczasowy format. Nowy moduł jest wymaganym zasobem offline; wydanie `2026-12-01.2`.
+
+**Pliki etapu 2:** nowe `web/workout-plan.mjs`, `tests/workout-plan.test.mjs`, `scripts/browser_workout_plan.cjs`; zmienione `web/app.mjs`, `web/style.css`, `web/service-worker.js`, `web/release.json`, `package.json`, `README.md`, `docs/ROZBUDOWA.md`.
+
+**Weryfikacja:** 71/71 testów Node (5 nowych dotyczących podglądu i magazynu szkiców). Playwright/Edge: 1440×1000, 390×844, 844×390 — rozwijanie/zwijanie, bezpośrednia nawigacja i Następne, oddzielne szkice, poprawka istniejącej serii po odświeżeniu offline, zachowanie szkicu nowej serii po zapisaniu poprawki, podwójny submit bez duplikatów, czas rozpoczęcia/odpoczynku, szkic ćwiczenia czasowego i aktualizacja z drugiej karty bez utraty wartości. Zrzuty: `artifacts/workout-plan/`. Emulowane rozmiary nie zastępują fizycznego telefonu Android.
+
+**Test ręczny:** uruchom zapisany plan. Rozwiń „Plan dzisiejszego treningu” i przejdź do wybranego ćwiczenia. Wpisz ciężar, powtórzenia i notatkę bez zapisywania, przejdź do innego i wróć. Odśwież kartę, sprawdź zachowanie wartości. Zapisz serię, rozpocznij jej edycję, zmień wartości, przełącz ćwiczenie i odśwież. Po powrocie sprawdź edycję; anuluj ją i sprawdź wcześniejszy szkic nowej serii. Sprawdź statusy listy po wykonaniu wszystkich serii ćwiczenia, timer odpoczynku oraz działanie offline.
+
+**Ograniczenia:** sessionStorage chroni odświeżenie i nawigację w tej samej karcie; zamknięcie karty, czyszczenie danych i ograniczenia przeglądarki mogą usunąć szkice. Wyniki trzeba świadomie zapisać. Automatyczne przewijanie do nagłówka ćwiczenia pozostaje osobnym etapem 3. Po akceptacji etapu 2 można go rozpocząć.
 
 ## Raport weryfikacji — 1 grudnia 2026
 

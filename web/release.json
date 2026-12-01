@@ -1,6 +1,8 @@
 {
-  "version": "2026-12-01.1",
+  "version": "2026-12-01.2",
   "changes": [
+    "Rozwijany plan dzisiejszego treningu: lista ćwiczeń, parametry, wykonane serie i bezpośrednia nawigacja.",
+    "Szkice ciężaru, powtórzeń, czasu i notatek przetrwają zmianę ćwiczenia i odświeżenie tej samej karty, także podczas edycji serii.",
     "Kalendarz miesięczny i tygodniowy: planowanie, przenoszenie, kopiowanie i anulowanie treningów offline.",
     "Planowanie całej fazy z podglądem oraz tygodniowe i miesięczne statystyki realizacji sesji i serii.",
     "Treningi AI: przygotuj prompt do ChatGPT i zaimportuj całą fazę z pliku JSON lub wklejonej odpowiedzi.",

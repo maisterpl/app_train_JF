@@ -1,4 +1,5 @@
 import * as C from './calendar.mjs';
+import {workoutPlan,WorkoutDrafts} from './workout-plan.mjs';
 import {calendarView} from './calendar-view.mjs';
 import * as ICA from './intervals-account.mjs';
 import * as ICU from './intervals.mjs';
@@ -31,7 +32,9 @@ function videoLink(value) {
 const workoutVideo=snapshot=>videoLink(snapshot.video_url||state.exercises.find(e=>e.id===snapshot.exercise_id)?.video_url);
 const head=(title,subtitle='',back='')=>`${back?link(back,'← Wróć','back'):''}<div class="heading"><div><span class="eyebrow">Twój trening, krok po kroku</span><h1>${esc(title)}</h1>${subtitle?`<p class="muted">${esc(subtitle)}</p>`:''}</div></div>`;
 let state,preparedImport=null,routeToken=0,editingSet=null,saving=false,lastSetAt=0,formSetId=D.uid(),registration=null;
-const drafts=new Map();
+let draftStorage;try{draftStorage=sessionStorage;}catch{}
+const drafts=new WorkoutDrafts(draftStorage,message=>notice(message,true));
+const openWorkoutPlans=new Set();
 let preparedPhase=null,preparedSchedule=null;
 function notice(message,error=false) {const el=$('#notice');el.textContent=message;el.dataset.error=String(error);el.hidden=false;if(error)el.scrollIntoView({block:'nearest'});}
 function clearNotice() {$('#notice').hidden=true;}
@@ -209,6 +212,10 @@ function workoutExercisePicker(w,e) {
     </details>
   </details>`;
 }
+function workoutOverview(w) {
+  const plan=workoutPlan(w),labels={completed:'✓ Zakończone',partial:'◐ Wykonane częściowo',pending:'○ Niewykonane',skipped:'↷ Pominięte'};
+  return `<details id="workout-overview" class="card workout-overview" data-workout="${esc(w.id)}" ${openWorkoutPlans.has(w.id)?'open':''}><summary>Plan dzisiejszego treningu · ${plan.done}/${plan.required} serii</summary><h2>${esc(w.plan_name)}</h2><p>Postęp zaplanowanych serii: ${plan.percent.toFixed(0)}%${plan.unknown?' · '+plan.unknown+' ćwiczeń bez określonej liczby serii':''}</p><progress max="100" value="${plan.percent}" aria-label="Postęp zaplanowanych serii"></progress><ol class="workout-plan-list">${plan.exercises.map(e=>{const p=e.snapshot;return `<li class="${e.current?'plan-current':e.complete?'plan-completed':''}"><button type="button" class="secondary workout-plan-jump" data-action="workout-jump" data-exercise="${esc(e.id)}" ${e.current?'aria-current="step"':''}><strong>${esc(p.name)}</strong><span>${e.current?'▶ Aktualne ćwiczenie · ':''}${labels[e.status]} · ${e.performed}/${e.target??'?'} serii</span><small>${p.mode==='time'?range(p.seconds,p.seconds)+' s':range(p.reps_min,p.reps_max)+' powt.'} · ${p.basis==='rm'?range(p.percent_min,p.percent_max)+'% 1RM':p.basis==='body'?range(p.percent_min,p.percent_max)+'% masy ciała':p.basis==='none'?'Bez dodatkowego obciążenia':p.basis==='fixed'?n(p.fixed_weight)+' kg':'Obciążenie nieokreślone'}${p.load?.min!=null&&['rm','body'].includes(p.basis)?' · '+range(p.load.min,p.load.max)+' kg':''}</small>${p.load?.series_loads?.length?`<small>${p.load.series_loads.map(r=>'Seria '+r.number+': '+esc(r.explanation)).join(' · ')}</small>`:''}</button></li>`;}).join('')}</ol></details>`;
+}
 function workoutView(id) {
   const w=owns(D.byId(state.workouts,id));
   if(w.status==='completed') {
@@ -216,15 +223,17 @@ function workoutView(id) {
     return head('Trening zakończony',`${w.plan_name} · ${w.training_date} · ${minutes} min`,'history')+`<p class="info">Sesja zapisana na urządzeniu. Historyczne parametry i wyniki pozostają zachowane.</p>${w.exercises.map(e=>`<section class="card"><h2>${esc(e.snapshot.name)}</h2>${workoutVideo(e.snapshot)}${photoView(state.exercises.find(x=>x.id===e.snapshot.exercise_id)??e.snapshot)}<small>${e.skipped?'Oznaczone jako pominięte':'Wykonane serie: '+e.sets.length}</small><ul class="set-list">${e.sets.map(r=>`<li>Seria ${r.number}: <strong>${setResult(r,e.snapshot.mode==='time')}</strong></li>`).join('')||'<li>Brak zapisanych serii.</li>'}</ul>${link(`exercise/${e.snapshot.exercise_id}`,'Historia i wykres','')}<details><summary>Parametry zapisane w sesji</summary>${prescriptionSummary(e.snapshot)}<p>${esc(e.snapshot.load.explanation)}</p><p>1RM: ${n(e.snapshot.rm)} kg · masa ciała: ${n(e.snapshot.body_weight)} kg</p></details></section>`).join('')}<div class="actions">${link(`interval-export/${w.id}`,'Wyślij do Intervals.icu','button')}${link('plans','Wybierz kolejny trening','button')}${link('settings','Eksportuj dane')}</div>`;
   }
   const e=w.exercises[w.current_position],p=e.snapshot,time=p.mode==='time',loadRow=p.load.series_loads?.[Math.min(e.sets.length,(p.load.series_loads?.length||1)-1)]||p.load;
-  if(editingSet && !e.sets.some(r=>r.id===editingSet)) editingSet=null;
-  const row=e.sets.find(r=>r.id===editingSet),draft=drafts.get(e.id);
+  editingSet=drafts.selection(w.id,e.id);
+  if(editingSet && !e.sets.some(r=>r.id===editingSet)) {drafts.remove(w.id,e.id,editingSet);drafts.select(w.id,e.id,null);editingSet=null;}
+  const row=e.sets.find(r=>r.id===editingSet);let draft=drafts.get(w.id,e.id,editingSet||'new');
+  if(!row&&draft&&e.sets.some(r=>r.id===draft.id)){drafts.remove(w.id,e.id);draft=null;}
   // Persisted sets survive reloads. Recall actual weights/reps, including zero;
   // US keeps its prescribed per-set weights. Drafts and edits take priority.
   const lastSet=e.sets.at(-1)??p.previous_results?.at(-1);
   const lastWeight=lastSet?.weight;
   const defaultWeight=p.load.series_loads?.length?loadRow.min??'':lastWeight??loadRow.min??(p.basis==='none'?'0':'');
-  const values=row||draft||{weight:defaultWeight,reps:lastSet?.reps??p.reps_min??'',seconds:p.seconds??'',note:''};
-  return head(p.name,`Ćwiczenie ${w.current_position+1} z ${w.exercises.length} · ${w.plan_name}`,'history')+`<section class="card workout-clock"><span>Czas treningu · razem z przerwami</span><output id="workout-timer" aria-live="off">00:00:00</output></section>${workoutExercisePicker(w,e)}${w.body_weight==null?`<p class="warning">Brak masy ciała w kopii tej sesji. ${link('profile','Dodaj pomiar dla kolejnych sesji','')}.</p>`:''}<section class="card"><span class="badge">${p.added_during_workout?'Dodane w trakcie treningu':p.overridden?'Własne parametry planu':'Zalecenia fazy '+(p.parameter_code||p.phase_code||'')}</span>${prescriptionSummary(p)}${workoutVideo(p)}${photoView(state.exercises.find(x=>x.id===p.exercise_id))}<p><strong>Zalecany ciężar</strong></p><p id="load-explanation">${esc(p.load.explanation)}</p>${p.load.series_loads?p.load.series_loads.map(r=>`<p>Seria ${r.number}: ${esc(r.explanation)}</p>`).join(''):''}${p.end_goal?`<details><summary>Cel końcowy SM</summary><p>${esc(typeof p.end_goal==='string'?p.end_goal:p.end_goal.explanation)}</p></details>`:''}<details><summary>Uwagi i zapis obciążenia</summary><p>${esc(p.notes||'Brak danych')}</p><p>${esc(p.description||'Brak danych')}</p><p>${esc(p.load_notation||'Brak danych')}</p><p>1RM w sesji: ${n(p.rm)} kg${p.rm_date?' ('+esc(p.rm_date)+')':''}. Masa ciała: ${n(p.body_weight)} kg.</p></details></section><div class="grid"><section class="card"><div class="rest"><span>Odpoczynek</span><output id="rest-timer" aria-live="off">0:00</output>${button('stop-timer','Zatrzymaj','','secondary small')}</div><form id="set-form" data-form="set-save">${hidden('workout_id',w.id)}${hidden('exercise_id',e.id)}${hidden('id',row?.id||formSetId)}<h2>${row?'Edytuj serię '+row.number:'Seria '+(e.sets.length+1)}</h2><div class="field"><label for="weight">Ciężar (kg)</label><div class="stepper"><input id="weight" name="weight" value="${esc(values.weight)}" required inputmode="decimal" autocomplete="off"></div><div class="step-buttons">${[-10,-5,-1,1,5,10].map(v=>button('adjust',`${v>0?'+':''}${v}`,`data-field="weight" data-delta="${v}" aria-label="Zmień ciężar o ${v} kg"`)).join('')}</div></div><div class="field"><label for="${time?'seconds':'reps'}">${time?'Czas (s)':'Powtórzenia'}</label><div class="stepper">${button('adjust','−',`data-field="${time?'seconds':'reps'}" data-delta="${time?-5:-1}" aria-label="Zmniejsz ${time?'czas':'powtórzenia'}"`)}<input id="${time?'seconds':'reps'}" name="${time?'seconds':'reps'}" type="number" min="0" step="1" value="${esc(time?values.seconds:values.reps)}" required inputmode="numeric">${button('adjust','+',`data-field="${time?'seconds':'reps'}" data-delta="${time?5:1}" aria-label="Zwiększ ${time?'czas':'powtórzenia'}"`)}</div></div>${textarea('note','Notatka (opcjonalnie)',values.note||'',500)}<div class="actions"><button type="submit">${row?'Zapisz poprawkę':'Zapisz serię'}</button>${row?button('cancel-edit','Anuluj edycję'):''}</div></form></section><section class="card"><h2>Bieżące serie</h2><ul class="set-list">${e.sets.map(r=>`<li><div><strong>${r.number}. ${setResult(r,time)}</strong></div><div class="actions">${button('edit-set','Edytuj',`data-id="${r.id}"`,'secondary small')}${button('delete-set','Usuń',`data-id="${r.id}"`,'danger small')}</div></li>`).join('')||'<li>Nie zapisano jeszcze serii.</li>'}</ul><h3>Ostatnie wyniki</h3>${p.previous_results?.length?`<ul class="list">${p.previous_results.map(r=>`<li><small>${esc(r.date)}</small><br>${setResult(r,time)}</li>`).join('')}</ul>`:'<p>To ćwiczenie nie ma jeszcze zapisanej historii.</p>'}</section></div><div class="card actions">${button('previous','← Poprzednie',w.current_position===0?'disabled':'')}${button('next','Następne →',w.current_position===w.exercises.length-1?'disabled':'')}${button('skip','Pomiń ćwiczenie')}${button('finish','Zakończ trening','','')}</div>`;
+  const values=draft||row||{weight:defaultWeight,reps:lastSet?.reps??p.reps_min??'',seconds:p.seconds??'',note:''};
+  return head(p.name,`Ćwiczenie ${w.current_position+1} z ${w.exercises.length} · ${w.plan_name}`,'history')+`<section class="card workout-clock"><span>Czas treningu · razem z przerwami</span><output id="workout-timer" aria-live="off">00:00:00</output></section>${workoutOverview(w)}${workoutExercisePicker(w,e)}${w.body_weight==null?`<p class="warning">Brak masy ciała w kopii tej sesji. ${link('profile','Dodaj pomiar dla kolejnych sesji','')}.</p>`:''}<section class="card"><span class="badge">${p.added_during_workout?'Dodane w trakcie treningu':p.overridden?'Własne parametry planu':'Zalecenia fazy '+(p.parameter_code||p.phase_code||'')}</span>${prescriptionSummary(p)}${workoutVideo(p)}${photoView(state.exercises.find(x=>x.id===p.exercise_id))}<p><strong>Zalecany ciężar</strong></p><p id="load-explanation">${esc(p.load.explanation)}</p>${p.load.series_loads?p.load.series_loads.map(r=>`<p>Seria ${r.number}: ${esc(r.explanation)}</p>`).join(''):''}${p.end_goal?`<details><summary>Cel końcowy SM</summary><p>${esc(typeof p.end_goal==='string'?p.end_goal:p.end_goal.explanation)}</p></details>`:''}<details><summary>Uwagi i zapis obciążenia</summary><p>${esc(p.notes||'Brak danych')}</p><p>${esc(p.description||'Brak danych')}</p><p>${esc(p.load_notation||'Brak danych')}</p><p>1RM w sesji: ${n(p.rm)} kg${p.rm_date?' ('+esc(p.rm_date)+')':''}. Masa ciała: ${n(p.body_weight)} kg.</p></details></section><div class="grid"><section class="card"><div class="rest"><span>Odpoczynek</span><output id="rest-timer" aria-live="off">0:00</output>${button('stop-timer','Zatrzymaj','','secondary small')}</div><form id="set-form" data-form="set-save" data-draft-mode="${esc(editingSet||'new')}">${hidden('workout_id',w.id)}${hidden('exercise_id',e.id)}${hidden('id',row?.id||draft?.id||formSetId)}<h2>${row?'Edytuj serię '+row.number:'Seria '+(e.sets.length+1)}</h2><div class="field"><label for="weight">Ciężar (kg)</label><div class="stepper"><input id="weight" name="weight" value="${esc(values.weight)}" required inputmode="decimal" autocomplete="off"></div><div class="step-buttons">${[-10,-5,-1,1,5,10].map(v=>button('adjust',`${v>0?'+':''}${v}`,`data-field="weight" data-delta="${v}" aria-label="Zmień ciężar o ${v} kg"`)).join('')}</div></div><div class="field"><label for="${time?'seconds':'reps'}">${time?'Czas (s)':'Powtórzenia'}</label><div class="stepper">${button('adjust','−',`data-field="${time?'seconds':'reps'}" data-delta="${time?-5:-1}" aria-label="Zmniejsz ${time?'czas':'powtórzenia'}"`)}<input id="${time?'seconds':'reps'}" name="${time?'seconds':'reps'}" type="number" min="0" step="1" value="${esc(time?values.seconds:values.reps)}" required inputmode="numeric">${button('adjust','+',`data-field="${time?'seconds':'reps'}" data-delta="${time?5:1}" aria-label="Zwiększ ${time?'czas':'powtórzenia'}"`)}</div></div>${textarea('note','Notatka (opcjonalnie)',values.note||'',500)}<div class="actions"><button type="submit">${row?'Zapisz poprawkę':'Zapisz serię'}</button>${row?button('cancel-edit','Anuluj edycję'):''}</div></form></section><section class="card"><h2>Bieżące serie</h2><ul class="set-list">${e.sets.map(r=>`<li><div><strong>${r.number}. ${setResult(r,time)}</strong></div><div class="actions">${button('edit-set','Edytuj',`data-id="${r.id}"`,'secondary small')}${button('delete-set','Usuń',`data-id="${r.id}"`,'danger small')}</div></li>`).join('')||'<li>Nie zapisano jeszcze serii.</li>'}</ul><h3>Ostatnie wyniki</h3>${p.previous_results?.length?`<ul class="list">${p.previous_results.map(r=>`<li><small>${esc(r.date)}</small><br>${setResult(r,time)}</li>`).join('')}</ul>`:'<p>To ćwiczenie nie ma jeszcze zapisanej historii.</p>'}</section></div><div class="card actions">${button('previous','← Poprzednie',w.current_position===0?'disabled':'')}${button('next','Następne →',w.current_position===w.exercises.length-1?'disabled':'')}${button('skip','Pomiń ćwiczenie')}${button('finish','Zakończ trening','','')}</div>`;
 }
 function exercisesView() {
   const list=state.exercises.filter(e=>!e.archived).sort((a,b)=>a.name.localeCompare(b.name,'pl'));
@@ -297,7 +306,7 @@ async function render() {
     syncCustomFields();syncIntervalFields();tick();
   } catch(error) {app.innerHTML=head('Nie można otworzyć widoku')+`<p class="warning">${esc(error.message)}</p>`+link('start','Wróć na start');}
 }
-function rememberDraft() {const form=$('#set-form');if(form&&!editingSet)drafts.set(form.elements.exercise_id.value,Object.fromEntries(new FormData(form)));}
+function rememberDraft() {const form=$('#set-form');if(form)drafts.save(Object.fromEntries(new FormData(form)),form.dataset.draftMode||'new');}
 function tick() {
   const clock=$('#workout-timer'),session=state.workouts.find(x=>x.id===route()[1]);
   if(clock&&session){const elapsed=Math.max(0,Math.floor((Date.now()-Date.parse(session.started_at))/1000));clock.value=[Math.floor(elapsed/3600),Math.floor(elapsed/60)%60,elapsed%60].map(v=>String(v).padStart(2,'0')).join(':');}
@@ -440,7 +449,7 @@ document.addEventListener('submit',async event=>{
       notice(creating?`Zapisano w bibliotece. ${message}`:message);
     }
     else if(kind==='set-save') {
-      await commit(s=>D.saveSet(s,values.workout_id,values.exercise_id,values));lastSetAt=Date.now();drafts.delete(values.exercise_id);editingSet=null;formSetId=D.uid();render();notice('Seria zapisana na urządzeniu.');
+      await commit(s=>D.saveSet(s,values.workout_id,values.exercise_id,values));lastSetAt=Date.now();drafts.remove(values.workout_id,values.exercise_id,form.dataset.draftMode||'new');drafts.select(values.workout_id,values.exercise_id,null);editingSet=null;formSetId=D.uid();render();notice('Seria zapisana na urządzeniu.');
     }
   } catch(error) {notice(error.message,true);}
   finally {saving=false;if(submit?.isConnected)submit.disabled=false;}
@@ -476,7 +485,7 @@ document.addEventListener('click',async event=>{
     }
     else if(action==='delete-workout') {
       const target=owns(D.byId(state.workouts,el.dataset.id));
-      if(confirm(`Usunąć trening „${target.plan_name}” z dnia ${target.training_date}? Wszystkie jego serie zostaną trwale usunięte z historii i wykresów. Plan pozostanie zachowany.`)){await commit(s=>D.deleteWorkout(s,target.id));editingSet=null;drafts.clear();render();notice('Trening i jego serie usunięto. Plan pozostaje zachowany.');}
+      if(confirm(`Usunąć trening „${target.plan_name}” z dnia ${target.training_date}? Wszystkie jego serie zostaną trwale usunięte z historii i wykresów. Plan pozostanie zachowany.`)){await commit(s=>D.deleteWorkout(s,target.id));editingSet=null;drafts.clearWorkout(target.id);render();notice('Trening i jego serie usunięto. Plan pozostaje zachowany.');}
     }
     else if(action==='delete-exercise') {
       const exercise=D.byId(state.exercises,el.dataset.id);
@@ -491,14 +500,14 @@ document.addEventListener('click',async event=>{
     else if(action==='remove-item') {if(confirm('Usunąć pozycję z planu? Zapisane sesje zachowają historię.')){await commit(s=>{const p=D.byId(s.plans,el.dataset.plan);p.items=p.items.filter(i=>i.id!==el.dataset.id);});render();}}
     else if(action==='reset-item') {await commit(s=>{const p=D.byId(s.plans,el.dataset.plan),i=D.byId(p.items,el.dataset.id);i.prescription=D.prescription(D.byId(s.slots,i.slot_id).prescription);i.overridden=false;D.checkPlan(s,p);});render();}
     else if(action==='save-estimate') {const values=JSON.parse($('#estimate-result').dataset.values);await commit(s=>D.measure(s,'rms',profile().id,values));render();notice('Szacowany 1RM zapisany po potwierdzeniu.');}
-    else if(action==='edit-set') {rememberDraft();editingSet=el.dataset.id;render();$('#weight').focus();}
-    else if(action==='cancel-edit') {editingSet=null;render();}
-    else if(action==='delete-set') {if(confirm('Usunąć tę serię?')){await commit(s=>D.removeSet(s,w.id,e.id,el.dataset.id));editingSet=null;render();}}
-    else if(['previous','next','skip'].includes(action)) {
-      rememberDraft();await commit(s=>action==='skip'?D.skip(s,w.id,e.id):D.navigate(s,w.id,w.current_position+(action==='next'?1:-1)));editingSet=null;formSetId=D.uid();render();
+    else if(action==='edit-set') {rememberDraft();editingSet=el.dataset.id;drafts.select(w.id,e.id,editingSet);render();$('#weight').focus();}
+    else if(action==='cancel-edit') {drafts.remove(w.id,e.id,editingSet);drafts.select(w.id,e.id,null);editingSet=null;render();}
+    else if(action==='delete-set') {if(confirm('Usunąć tę serię?')){await commit(s=>D.removeSet(s,w.id,e.id,el.dataset.id));drafts.remove(w.id,e.id,el.dataset.id);drafts.select(w.id,e.id,null);editingSet=null;render();}}
+    else if(['previous','next','skip','workout-jump'].includes(action)) {
+      rememberDraft();await commit(s=>action==='skip'?D.skip(s,w.id,e.id):D.navigate(s,w.id,action==='workout-jump'?D.byId(s.workouts,w.id).exercises.findIndex(x=>x.id===el.dataset.exercise):D.byId(s.workouts,w.id).current_position+(action==='next'?1:-1)));editingSet=null;formSetId=D.uid();render();
     }
     else if(action==='stop-timer') {await commit(s=>D.byId(s.workouts,w.id).rest_until=null);tick();}
-    else if(action==='finish') {if(confirm('Zakończyć trening? Sprawdź, czy wszystkie serie zostały zapisane. Zakończonej sesji nie można edytować.')){await commit(s=>D.finish(s,w.id));editingSet=null;render();}}
+    else if(action==='finish') {if(confirm('Zakończyć trening? Niezapisane wartości formularza i szkice pozostałych ćwiczeń nie trafią do historii. Aby je zachować jako wyniki, anuluj i zapisz serie. Zakończonej sesji nie można edytować.')){await commit(s=>D.finish(s,w.id));drafts.clearWorkout(w.id);openWorkoutPlans.delete(w.id);editingSet=null;render();}}
     else if(action.startsWith('export-')) {
       if(!state.profiles.length)throw Error('Dodaj profil przed eksportem.');
       state=await readState();const fileDate=D.today();
@@ -534,6 +543,7 @@ document.addEventListener('input',event=>{
 });
 document.addEventListener('change',async event=>{
   try {
+    if(event.target.closest('#set-form'))rememberDraft();
     if(event.target.closest('[data-form=icu-export]'))syncIntervalFields();
     if(event.target.closest('[data-form=custom-item]')&&['exercise_id','basis'].includes(event.target.name))syncCustomFields();
     if(event.target.id==='active-profile' && event.target.value) {rememberDraft();await commit(s=>{D.byId(s.profiles,event.target.value);s.activeProfileId=event.target.value;});editingSet=null;go('start');}
@@ -616,3 +626,6 @@ try {
 }
 
 document.addEventListener('input',event=>{if(event.target.closest('[data-form=calendar-phase]')){preparedSchedule=null;const preview=$('#calendar-preview');if(preview)preview.textContent='Parametry zmienione — pokaż ponownie podgląd.';}});
+
+document.addEventListener('toggle',event=>{if(event.target.id==='workout-overview'){const id=event.target.dataset.workout;if(event.target.open)openWorkoutPlans.add(id);else openWorkoutPlans.delete(id);}},true);
+window.addEventListener('pagehide',rememberDraft);
