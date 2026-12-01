@@ -1,6 +1,6 @@
 # Rozbudowa aplikacji — analiza i plan techniczny
 
-Stan prac: etapy 1 i 2. Kalendarz zatwierdzony i zapisany w commicie `d319ab0`. Etap 2 do weryfikacji. Etapy 3–6 wymagają osobnej akceptacji. Niczego nie opublikowano ani nie uruchomiono usług płatnych.
+Stan prac: etapy 1 i 2 zatwierdzone, commity `d319ab0` i `a35e7d9`. Etap 3 do weryfikacji. Etapy 4–6 wymagają osobnej akceptacji. Niczego nie opublikowano ani nie uruchomiono usług płatnych.
 
 ## Obecna architektura
 
@@ -101,6 +101,26 @@ Zapis usuwa tylko szkic zapisanej nowej/edytowanej serii. Zakończenie lub usuni
 **Test ręczny:** uruchom zapisany plan. Rozwiń „Plan dzisiejszego treningu” i przejdź do wybranego ćwiczenia. Wpisz ciężar, powtórzenia i notatkę bez zapisywania, przejdź do innego i wróć. Odśwież kartę, sprawdź zachowanie wartości. Zapisz serię, rozpocznij jej edycję, zmień wartości, przełącz ćwiczenie i odśwież. Po powrocie sprawdź edycję; anuluj ją i sprawdź wcześniejszy szkic nowej serii. Sprawdź statusy listy po wykonaniu wszystkich serii ćwiczenia, timer odpoczynku oraz działanie offline.
 
 **Ograniczenia:** sessionStorage chroni odświeżenie i nawigację w tej samej karcie; zamknięcie karty, czyszczenie danych i ograniczenia przeglądarki mogą usunąć szkice. Wyniki trzeba świadomie zapisać. Automatyczne przewijanie do nagłówka ćwiczenia pozostaje osobnym etapem 3. Po akceptacji etapu 2 można go rozpocząć.
+
+## Etap 3 — przewijanie do nazwy ćwiczenia
+
+Po zmianie ćwiczenia przez Następne, Poprzednie lub przycisk na liście planu aplikacja przewija do nowego `h1`. Ten sam mechanizm obsługuje pominięcie ćwiczenia oraz dodanie nowego do wykonania od razu. Wybór już bieżącego ćwiczenia nie powoduje dodatkowego przewijania.
+
+`scrollWorkoutHeading` działa po renderowaniu, w pojedynczym `requestAnimationFrame`. Poprzednie oczekujące wywołanie jest anulowane, a odłączony od DOM nagłówek nie jest przewijany. Funkcja odczytuje wysokość i położenie górnej krawędzi stałego/przyklejonego nagłówka lub bocznej nawigacji, ustawia `scroll-margin-top` z 12 px odstępu i wykonuje jedno `scrollIntoView`. Obecnie na telefonie sticky jest pasek nawigacji, a górny pasek marki przewija się ze stroną. Dla zwykłego ustawienia ruchu działa płynne przewijanie; `prefers-reduced-motion: reduce` wybiera natychmiastowe. Funkcja nie używa focus i nie otwiera klawiatury przez aktywację inputów.
+
+Zapis serii, poprawki i aktualizacje timera nie uruchamiają tej funkcji. Nie ma zmiany logiki sesji, UUID serii, szkiców, czasu rozpoczęcia ani odpoczynku. Nie dodano zależności ani migracji danych.
+
+**Pliki etapu 3:** zmienione `web/app.mjs`, `web/release.json`, `web/service-worker.js` (hash i opis wydania), `package.json`, `README.md`, `docs/ROZBUDOWA.md`; nowy `scripts/browser_workout_scroll.cjs`. Wydanie `2026-12-01.3`.
+
+**Test ręczny:** uruchom plan i przejdź do dolnych przycisków. Wpisz niezapisaną wartość i kliknij Następne — nazwa nowego ćwiczenia powinna znaleźć się u góry, poniżej nawigacji. Sprawdź Poprzednie i powrót szkicu, a potem wybierz inne ćwiczenie w rozwiniętym planie. Zapis zwykłej serii nie powinien przewijać do nazwy. Włącz ograniczenie animacji w systemie/przeglądarce i powtórz — zmiana położenia powinna być natychmiastowa. Sprawdź offline, komputer oraz telefon pionowo i poziomo.
+
+**Zakres testów przeglądarkowych:** 1440×1000, 390×844, 844×390, każdy z ruchem zwykłym i ograniczonym (6 wariantów). Test mierzy faktyczne położenie nagłówka względem offsetu i sticky nawigacji, liczbę wywołań scrollIntoView, tryb animacji i brak focus na polach. Sprawdza Następne/Poprzednie/listę, brak przewijania dla bieżącego ćwiczenia i po zapisie serii, zachowanie szkiców, zapisanych serii, rozpoczęcia sesji i odpoczynku oraz przejście offline. Zrzuty widocznego obszaru: `artifacts/workout-scroll/`.
+
+**Ograniczenia:** sprawdzono przeglądarkę Edge w emulowanych rozmiarach, bez fizycznego Androida. Brak focus na inputach jest weryfikowany automatycznie; zachowanie klawiatury systemowej należy dodatkowo sprawdzić na urządzeniu. Następny etap po akceptacji: mapa zaangażowania mięśni (etap 4).
+
+**Wyniki:** 6/6 wariantów testu przewijania zakończonych powodzeniem, regresja podglądu i szkiców 3/3 rozmiarów ekranu, testy Node 71/71, `git diff --check` bez błędów. Obejrzano zrzut telefonu: nazwa ćwiczenia znajduje się pod sticky nawigacją. Wygenerowano pakiet offline. Zmiany etapu 3 pozostają bez commita do akceptacji. Powtórzenie testu: `npm run test:workout-scroll` (opcjonalnie `$env:BROWSER_CHANNEL='msedge'` w PowerShell).
+
+Uzupełnienie przed commitem etapu 3: pod numerem edytowanej/nowej serii pokazujemy nazwę bieżącego ćwiczenia w tym samym rozmiarze i kroju co nagłówek serii.
 
 ## Raport weryfikacji — 1 grudnia 2026
 

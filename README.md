@@ -4,6 +4,8 @@
 
 Podczas aktywnej sesji sekcja **Plan dzisiejszego treningu** jest domyślnie zwinięta. Pokazuje kolejność, parametry i postęp ćwiczeń; kliknięcie nazwy przełącza ćwiczenie. Niezapisane wartości formularza są szkicami oddzielnymi dla sesji, ćwiczenia i edytowanej serii, zachowywanymi po odświeżeniu tej samej karty. Nie trafiają do wyników ani kopii JSON do czasu kliknięcia **Zapisz serię**. Zamknięcie karty może usunąć szkice. Test: `npm run test:workout-plan`.
 
+Zmiana ćwiczenia przez **Następne**, **Poprzednie** lub listę planu przewija do jego nazwy, poniżej przyklejonego paska nawigacji. Przy ograniczonym ruchu systemowym przewijanie jest natychmiastowe. Zapis zwykłej serii nie uruchamia przewijania. Test: `npm run test:workout-scroll`.
+
 Zakładka **Kalendarz** oferuje widoki miesiąca i tygodnia, terminy z godziną i notatką, przenoszenie, kopiowanie, anulowanie oraz rozpoczynanie sesji. Możesz rozplanować 1–52 tygodni przez przypisanie planów do dni tygodnia i zatwierdzenie podglądu. Gotowe zestawy biblioteki najpierw zapisz jako plan w zakładce Plany. Zakończenie sesji aktualizuje pełne lub częściowe wykonanie. Sesje bez wpisu są oznaczone jako dodatkowe. Kalendarz działa lokalnie i offline, jest objęty kopiami JSON, nie wysyła przypomnień. Zasady statystyk, analiza architektury i plan kolejnych etapów: [ROZBUDOWA.md](docs/ROZBUDOWA.md). Test przeglądarkowy: `npm run test:calendar` (uruchamia własny serwer; opcjonalnie `BROWSER_CHANNEL=msedge` albo `chrome`).
 
 Aktualna aplikacja jest w **`web/`**. To samodzielne HTML, CSS i JavaScript, z całą bazą treningową w **IndexedDB na urządzeniu użytkownika**. Nie potrzebuje Django, kont, SMTP, Google OAuth ani serwera bazy danych. Hosting udostępnia tylko publiczne pliki aplikacji i katalog ćwiczeń.

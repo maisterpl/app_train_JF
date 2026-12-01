@@ -9,7 +9,8 @@
     "test:django-browser": "node scripts/browser_smoke.cjs",
     "test:intervals": "node scripts/browser_intervals.cjs",
     "test:calendar": "node scripts/browser_calendar.cjs",
-    "test:workout-plan": "node scripts/browser_workout_plan.cjs"
+    "test:workout-plan": "node scripts/browser_workout_plan.cjs",
+    "test:workout-scroll": "node scripts/browser_workout_scroll.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

@@ -1,6 +1,9 @@
 {
-  "version": "2026-12-01.2",
+  "version": "2026-12-01.3",
   "changes": [
+    "Pod numerem serii podczas treningu widoczna jest nazwa bieżącego ćwiczenia.",
+    "Po zmianie ćwiczenia przyciskami lub z listy planu nagłówek pojawia się u góry ekranu, poniżej przyklejonej nawigacji. Zapis serii nie przewija strony.",
+    "Przewijanie uwzględnia preferencję ograniczonego ruchu i nie otwiera klawiatury ekranowej.",
     "Rozwijany plan dzisiejszego treningu: lista ćwiczeń, parametry, wykonane serie i bezpośrednia nawigacja.",
     "Szkice ciężaru, powtórzeń, czasu i notatek przetrwają zmianę ćwiczenia i odświeżenie tej samej karty, także podczas edycji serii.",
     "Kalendarz miesięczny i tygodniowy: planowanie, przenoszenie, kopiowanie i anulowanie treningów offline.",
