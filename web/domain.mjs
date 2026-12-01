@@ -1,3 +1,4 @@
+import {validate as validateCalendar} from './calendar.mjs';
 // Domain rules are shared by the UI and Node tests. No network or storage here.
 export const clone = value => structuredClone(value);
 export const uid = () => crypto.randomUUID();
@@ -43,7 +44,7 @@ export const byId = (rows, id) => {
 };
 export const activeProfile = state => state.profiles.find(p => p.id === state.activeProfileId);
 export function newState(catalog) {
-  return {schema_version:1, revision:0, activeProfileId:null, profiles:[], weights:[], rms:[], plans:[], workouts:[], imported:[], lastExportAt:null, ...clone(catalog)};
+  return {schema_version:1, revision:0, activeProfileId:null, profiles:[], weights:[], rms:[], plans:[], workouts:[], calendar:[], imported:[], lastExportAt:null, ...clone(catalog)};
 }
 export function addProfile(s, values) {
   const row = {id:uid(), name:text(values.name,'Nazwa',100,true), notes:text(values.notes||'','Uwagi',10000), rounding_step:decimal(values.rounding_step??'2.5','Krok zaokrąglania',true)};
@@ -155,6 +156,7 @@ export function deleteWorkout(s,id) {
   const w=byId(s.workouts,id);
   if(w.profile_id!==s.activeProfileId)throw Error('Wybierz profil właściciela treningu.');
   s.workouts=s.workouts.filter(row=>row.id!==id);
+  for(const e of s.calendar||[])if(e.workout_id===id)e.workout_id=null;
 }
 function exerciseFields(s,values,existing=null) {
   const name=text(values.name??existing?.name,'Nazwa ćwiczenia',160,true);
@@ -218,6 +220,7 @@ export function deletePlan(s,planId) {
   s.plans=s.plans.filter(p=>p.id!==planId);
   // Session snapshots and results outlive their reusable source plan.
   for(const w of s.workouts) if(w.plan_id===planId) w.plan_id=null;
+  for(const e of s.calendar||[])if(e.plan_id===planId)e.plan_id=null;
 }
 export function createPlan(s, profileId, values) {
   byId(s.profiles,profileId); byId(s.phases,values.phase_id);
@@ -350,6 +353,7 @@ export function seedDemo(s) {
 // Validate untrusted backups before they can reach IndexedDB. Limits bound work
 // and all references are checked, including nested historical snapshots.
 export function validateState(s) {
+  if(s)validateCalendar(s);
   if (!s || s.schema_version!==1) throw Error('Nieobsługiwana wersja kopii danych.');
   const keys=['profiles','weights','rms','exercises','phases','slots','goals','plans','workouts'];
   const globalIds=new Set();

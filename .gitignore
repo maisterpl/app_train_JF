@@ -9,6 +9,7 @@ staticfiles/
 playwright-report/
 test-results/
 node_modules/
+artifacts/
 
 *.sqlite3
 *.sqlite3-*

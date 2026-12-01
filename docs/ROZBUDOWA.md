@@ -1,0 +1,95 @@
+# Rozbudowa aplikacji — analiza i plan techniczny
+
+Stan prac: etap 1. Etapy 2–6 wymagają osobnej akceptacji. Niczego nie opublikowano ani nie uruchomiono usług płatnych.
+
+## Obecna architektura
+
+**Używana aplikacja to statyczna PWA w `web/`**, zgodnie z README, Dockerfile i konfiguracją Render. Nie wykonuje żądań do starego API Django. Treningi nie są wysyłane na hosting; opcjonalny eksport do Intervals.icu jest świadomie wykonywaną operacją zewnętrzną. Profile są lokalnymi zbiorami danych, a nie kontami z uwierzytelnianiem.
+
+- `index.html`, `style.css`, `app.mjs`: polski interfejs, responsywny układ, routing przez `#/…`, formularze i obsługa zdarzeń. Widoki są renderowane jako HTML. Dane użytkownika są escapowane.
+- `domain.mjs`: walidacja, profile, pomiary, plany, obliczanie obciążeń, sesje i serie. Funkcje synchroniczne współdzielone z testami Node.
+- `storage.mjs`: IndexedDB `sila-na-trase-local-v1`, magazyn `data`, pojedynczy rekord `state`. Każda modyfikacja czyta aktualny stan i zapisuje wynik w jednej transakcji readwrite. BroadcastChannel informuje inne karty; nie jest synchronizacją urządzeń.
+- `backup.mjs`: pełne i profilowe kopie JSON, import jako nowe profile z mapowaniem identyfikatorów, walidacja i blokada ponownego importu identycznej kopii; importer dawnego Django schema 2; wyniki CSV.
+- `ai-training.mjs`: prompt i walidowany import fazy z JSON.
+- `intervals*.mjs`: opcjonalny eksport i zapamiętanie połączenia dla profilu, bez dołączania klucza do kopii JSON.
+
+### Modele lokalne
+
+`state.schema_version = 1`: `profiles`, `weights`, `rms`, `exercises`, `phases`, `slots`, `goals`, `plans`, `workouts`. Plan ma pozycje z zaleceniami. Sesja ma datę treningową, rzeczywiste czasy rozpoczęcia i zakończenia, status active/completed, bieżącą pozycję, koniec odpoczynku i ćwiczenia. Każde ćwiczenie sesji ma własny snapshot parametrów, nazwy, 1RM, masy ciała, obliczonych obciążeń oraz poprzednich wyników. Serie mają UUID, ciężar, powtórzenia albo sekundy i notatkę.
+
+### Wykonywanie treningu
+
+`startWorkout` tworzy sesję i snapshoty, nie zmieniając planu. `saveSet` obsługuje idempotentny zapis według UUID i edycję, ustawia koniec odpoczynku. `navigate`/`skip` zmieniają pozycję. Można dodawać ćwiczenia w trakcie sesji. `finish` zamyka sesję; późniejsze modyfikacje są blokowane. Czas treningu wynika ze znacznika rozpoczęcia, a odpoczynek z `rest_until`. Istnieją szkice formularza w pamięci karty; ich utrwalenie i ochrona niezapisanych wartości będą częścią etapu 2.
+
+### PWA i offline
+
+Manifest określa instalację standalone. Service worker pobiera wymagane zasoby podczas instalacji, obsługuje nawigację przez lokalny `index.html` i odczytuje zasoby z cache. Aktualizacja czeka na świadome zastosowanie; jej opis pochodzi z odpowiedniego workera. Skrypt `build_local_release.py` wylicza hash zawartości i dołącza opis wydania. Nowe moduły kalendarza są w wymaganym pakiecie offline. Dane treningowe pozostają w IndexedDB niezależnie od wymiany cache. HTTPS lub localhost są wymagane. Hosting Render publikuje wyłącznie `web/`.
+
+### Zachowany serwer Django
+
+`config/settings.py`, `training/models.py`, `views.py`, `templates/`, `api.py`, migracje i `config/urls.py` należą do archiwalnej wersji. Modele: Profile z właścicielem konta, BodyWeight, Exercise, OneRepMax, Phase, abstrakcyjny Prescription, Recommendation, PhaseSlot, StrengthGoal, Plan, PlanItem, Workout, WorkoutExercise, WorkoutSet i SyncReceipt. Serwer używa SQLite, django-allauth i ochrony kont. Widoki obsługują plany, sesje, historię, pomiary i eksport. API oferuje CSRF, przygotowanie planu, odczyt sesji i synchronizację. Zachowane szablony/JS/service worker tego wariantu nie obsługują obecnego `web/`.
+
+Nie reaktywujemy tego stosu w ramach kalendarza. Baza SQLite i migracje Django pozostają bez zmian. Dane z Django można nadal przenieść dotychczasowym importerem schema 2.
+
+## Plan etapów
+
+1. **Kalendarz:** lokalne wpisy powiązane z sesjami, widok miesiąca/tygodnia, CRUD terminów, kopiowanie, anulowanie, planowanie fazy z podglądem, statystyki. Rozszerzenie stanu, importu, eksportu i pakietu offline. Testy reguł i rzeczywistej przeglądarki.
+2. **Plan aktywnego treningu:** natywne `details` domyślnie zwinięte, postęp i nawigacja do ćwiczenia; trwałe szkice według sesji/ćwiczenia i trybu edycji. Oddzielenie zmiany widoku od zapisu serii. Zachowanie zegarów oraz testy nawigacji, odświeżenia i pracy w kilku kartach.
+3. **Przewijanie:** wspólna funkcja po renderowaniu przy świadomej zmianie ćwiczenia. `scroll-margin-top`, uwzględnienie nagłówka i reduced-motion; bez focus na input oraz bez przewijania przy zapisie serii. Testy viewportów desktop/pion/poziom.
+4. **Mięśnie:** lokalny SVG przód/tył, rejestr co najmniej 19 grup, edytowalne przypisania główne/pomocnicze/stabilizujące z wagami 1/0,5/0,25. Osobny konfigurowalny algorytm punktowy z progami bez normalizacji do maksimum sesji. Uwzględnienie dostępnych danych, osobne reguły ćwiczeń czasowych, masy ciała i jednostronnych. Snapshot przypisań, wersji algorytmu, konfiguracji i wyniku przy zakończeniu sesji. Historyczne sesje bez snapshotu wyraźnie oznaczone; bez cichego przeliczania zapisanych wyników. Legenda, szczegóły grupy i informacja o umownym charakterze mapy. RPE/RIR tylko jeśli zostaną faktycznie zapisane. Testy deterministycznych obliczeń i niepełnych danych.
+5. **Powiadomienia:** najpierw uzgodnienie infrastruktury i tożsamości urządzeń/kont. Statyczny hosting oraz lokalne profile nie zapewniają serwerowi dostępu do terminów ani izolacji kont. Propozycja: opcjonalny backend Django z uwierzytelnieniem, API subskrypcji i minimalnego harmonogramu, trwałym magazynem oraz okresowym zadaniem serwerowym. Subskrypcje przypisane do konta i urządzenia, klucz prywatny VAPID tylko w sekretach środowiska. IANA timezone użytkownika, terminy UTC wyliczane z lokalnych dat z obsługą DST, ponowne wyliczanie po zmianach, idempotentny rejestr wysyłek, czyszczenie subskrypcji 404/410, HTTPS i deep link do wpisu. Zgoda wyłącznie po świadomym włączeniu, test powiadomienia, godzina 08:00 i opcjonalne wyprzedzenie. Zmiany offline będą mogły anulować przypomnienie na serwerze dopiero po synchronizacji — ten warunek trzeba pokazać w interfejsie. Bez obiecywania pełnego offline ani niezawodności dostarczenia przez system. Wdrożenie i ewentualne koszty dopiero po uzgodnieniu.
+6. **Testy całości:** wszystkie 27 scenariuszy z wymagania, regresja starych kopii, sesji i offline; urządzenie Android oprócz emulowanych rozmiarów; test infrastruktury Push po jej uruchomieniu. Raport z rzeczywiście wykonanych testów oraz pozostałych ograniczeń.
+
+## Etap 1 — zasady danych i migracja
+
+Nowa opcjonalna kolekcja `calendar` zawiera UUID, profil, opcjonalny plan źródłowy, zachowaną nazwę, datę, opcjonalną godzinę, notatkę, anulowanie, opcjonalny `workout_id` oraz cele serii dla poszczególnych pozycji. Nie przechowuje kopii wyników. Jedna sesja może być połączona najwyżej z jednym wpisem. Przy rozpoczęciu przechwytywane są cele z rzeczywistego snapshotu sesji. Od tego momentu zmiana planu nie zmieni oceny wykonania.
+
+Migracja przy `initialize` dodaje brakującą pustą kolekcję w istniejącej transakcji IndexedDB. Jest addytywna i idempotentna, nie usuwa magazynu ani nie odtwarza bazy. Numer struktury magazynu IndexedDB i dotychczasowy format kopii pozostają zgodne. Stare kopie bez `calendar` są akceptowane jako kalendarz pusty; nowe kopie przechowują wpisy i mapują odnośniki profilu, planu, sesji i ćwiczeń. Eksport pojedynczego profilu izoluje także kalendarz.
+
+Usunięcie szablonu zeruje `plan_id` wpisu i sesji, zachowując nazwę oraz wyniki historyczne. Nierozpoczęty wpis bez planu pozostaje widoczny, ale wymaga utworzenia nowego planu/wpisu przed startem. Świadome usunięcie sesji w dotychczasowej Historii usuwa wyniki i odłącza wpis, który ponownie podlega zwykłym regułom terminu. Uruchomionego wpisu nie można anulować ani przenieść; można go otworzyć lub skopiować.
+
+Daty są dniami kalendarzowymi, a godzina jest lokalną godziną urządzenia, bez harmonogramu przypomnień. Operacje dat nie polegają na dodawaniu 24 godzin do lokalnej północy, dzięki czemu nie gubią dni przy DST. Widok tygodnia zaczyna się w poniedziałek. Dziś nie jest pominięciem; dopiero wcześniejszy dzień bez rozpoczętej sesji jest czerwony. Rozpoczęta sesja pozostaje „W toku”.
+
+Zakończony wpis jest pełny, gdy dla każdego zaplanowanego ćwiczenia wykonano co najmniej wybraną liczbę serii albo dolną granicę zakresu (gdy brak, górną). Liczą się serie z dodatnimi powtórzeniami/sekundami. Inne zakończenie jest częściowe, także gdy docelowej liczby serii nie określono. Serie dodatkowe nie podnoszą procentu; nieznane cele są jawnie oznaczone jako niepełne dane. Dokładność ciężaru/powtórzeń względem zaleceń nie jest oceną jakości treningu.
+
+Procent ukończonych treningów = pełne / wszystkie nieanulowane zaplanowane w okresie, także przyszłe. Procent serii = wykonane zaplanowane serie (ograniczone celem każdego ćwiczenia) / znane zaplanowane serie. Dodatkowe sesje nie zmieniają mianowników ani liczników realizacji. Czas i zapisane serie obejmują zakończone sesje z datą treningową w okresie. Objętość kg·powt. obejmuje tylko serie powtórzeniowe z dodatnim zarejestrowanym/wyliczonym obciążeniem i podstawą fixed/rm/body; nie szacuje masy ciała ani nie przelicza ćwiczeń czasowych. Liczba wyłączonych serii jest widoczna.
+
+Planowanie fazy: data rozpoczęcia, 1–52 tygodni, przypisanie wybranego własnego planu do każdego dnia tygodnia i opcjonalna wspólna godzina. Podgląd nie zapisuje danych. Dopiero zatwierdzenie zapisuje całość w jednej transakcji. Zmiana formularza lub stanu bazy wymaga nowego podglądu. Można rozplanować plany AI, własne i zapisane z biblioteki faz.
+
+## Ręczna weryfikacja etapu 1
+
+1. Zrób kopię JSON danych, uruchom aktualny pakiet i wybierz profil z zapisanym planem. Otwórz Kalendarz.
+2. Dodaj dziś trening z godziną i notatką, dodaj drugi w tym samym dniu. Sprawdź miesiąc, tydzień, poprzedni/następny okres oraz Dzisiaj.
+3. Przenieś jeden wpis na jutro, skopiuj drugi, anuluj kopię. Sprawdź tekst i kolor każdego statusu. Wpis z wczoraj powinien być pominięty, dzisiejszy nadal zaplanowany.
+4. Rozplanuj 4 tygodnie: poniedziałek A, środa B, piątek A. Sprawdź 12 pozycji w podglądzie, a potem zatwierdź. Zmień parametr podglądu i sprawdź wymóg ponownego podglądu.
+5. Rozpocznij wpis. Zapisz część serii i zakończ — wpis powinien być częściowy. Dla innego wpisu wykonaj wszystkie wymagane serie i zakończ — zielony. Dodatkowe serie nie przekraczają 100%.
+6. Uruchom trening zwykłą drogą z Planów i zakończ. W kalendarzu powinien mieć oznaczenie „Poza planem”, bez zwiększania realizacji.
+7. Sprawdź tygodniowe/miesięczne podsumowania. Anulowane nie są w mianowniku; czas i objętość dotyczą rzeczywistych zakończonych sesji.
+8. Odśwież stronę, wyłącz sieć po „Gotowa offline”, ponownie otwórz kalendarz, zaplanuj i wykonaj sesję. Sprawdź zapis po odświeżeniu.
+9. Wyeksportuj JSON, zaimportuj do nowego profilu i porównaj kalendarz, serie i statusy. Sprawdź również starą kopię bez kalendarza.
+10. Usuń szablon użytego planu i sprawdź zachowanie historycznej sesji oraz nazwy wpisu. Sprawdź oddzielenie profili, układ telefonu pionowo/poziomo i komputer.
+
+## Pliki etapu 1
+
+- Nowe: `web/calendar.mjs`, `web/calendar-view.mjs`, `tests/calendar.test.mjs`, `scripts/browser_calendar.cjs`, `docs/ROZBUDOWA.md`.
+- Zmienione: `web/app.mjs`, `domain.mjs`, `storage.mjs`, `backup.mjs`, `index.html`, `style.css`, `service-worker.js`, `release.json`, `package.json`, `README.md`, `docs/WDROZENIE.md`.
+- `.gitignore`: pominięcie lokalnych zrzutów i artefaktów testów.
+- Zastane lokalne zmiany w mechanizmie opisów aktualizacji i skrypcie `build_local_release.py` zachowane. Folder `zdjecia_cwiczen/` nie jest częścią wdrożenia.
+
+## Ograniczenia i następny krok
+
+Kalendarz jest lokalny, nie synchronizuje urządzeń i nie wysyła powiadomień. Pełne przypomnienia są osobnym etapem. Bibliotekę faz zapisuje się najpierw jako własny plan, aby określić ćwiczenia i serie. Statystyki mają opisane wyżej umowne zasady, a sesje z nieznanymi celami są częściowe zamiast fałszywie kompletne. Testy przeglądarkowe emulują rozmiar ekranu; nie zastępują fizycznego Androida.
+
+Po akceptacji etapu 1 następny będzie etap 2: rozwijany plan i trwała ochrona niezapisanych wartości formularza.
+
+## Raport weryfikacji — 1 grudnia 2026
+
+- 66/66 testów automatycznych Node, w tym 12 nowych testów kalendarza. Pozostałe obejmują istniejące obliczenia obciążenia, sesje, kopiowanie danych, stary import Django schema 2 i Intervals.icu.
+- Test przeglądarkowy Playwright/Edge zakończony powodzeniem dla 1440×1000, 390×844 i 844×390. Każdy przebieg używa nowego, izolowanego profilu przeglądarki.
+- Sprawdzono rzeczywistą migrację starego rekordu IndexedDB, zachowanie profilu, brak powtórzonych ID kontrolek, utworzenie wpisu z godziną, zapis notatki, kopiowanie, podgląd 12 terminów bez zapisu, zapis fazy w całości, brak poziomego przepełnienia dokumentu i tygodniową siatkę 7 dni.
+- Po przygotowaniu service workera test wyłącza sieć: przeładowuje kalendarz, uruchamia sesję, zapisuje serię, kończy sesję i sprawdza częściowy status również po kolejnym przeładowaniu. Brak błędów JavaScript w tych przebiegach.
+- Zrzuty układu są w lokalnym, pomijanym przez Git `artifacts/calendar/`. Obejrzano układ telefonu i poprawiono zawijanie wpisów w siatce miesiąca; szczegóły dnia zachowują pełne nazwy i opisy statusu.
+- Wygenerowano pakiet offline przez `scripts/build_local_release.py`, wydanie `2026-12-01.1`. Skrypt może przypomnieć o zmianie numeru podczas kolejnych roboczych przebudów tego samego wydania; nie jest to błąd budowania.
+- Nie testowano na fizycznym Androidzie. Archiwalny serwer Django nie został uruchomiony ani zmieniony; testy starego importu wykonano w Node. Nie wykonano wdrożenia na Render ani testów infrastruktury Push.
+
+Powtórzenie: Node 22 lub nowszy, `npm test`; z Playwright i zainstalowaną przeglądarką `npm run test:calendar`. Dla lokalnego Edge w PowerShell najpierw `$env:BROWSER_CHANNEL='msedge'`. Test sam uruchamia i zamyka serwer statyczny; zapisuje tylko izolowane dane testowe i lokalne zrzuty.

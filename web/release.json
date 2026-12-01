@@ -1,8 +1,11 @@
 {
-  "version": "2026-11-19.4",
+  "version": "2026-12-01.1",
   "changes": [
-    "Eksport zakończonego treningu do Intervals.icu jako notatka, nowy trening siłowy lub komentarz do istniejącej aktywności.",
-    "Opcjonalne zapamiętanie klucza Intervals.icu na urządzeniu, osobno dla profilu, oraz link do ustawień klucza API.",
-    "Podgląd podsumowania, potwierdzenie konta oraz ochrona przed ponownym wysłaniem."
+    "Kalendarz miesięczny i tygodniowy: planowanie, przenoszenie, kopiowanie i anulowanie treningów offline.",
+    "Planowanie całej fazy z podglądem oraz tygodniowe i miesięczne statystyki realizacji sesji i serii.",
+    "Treningi AI: przygotuj prompt do ChatGPT i zaimportuj całą fazę z pliku JSON lub wklejonej odpowiedzi.",
+    "W trakcie sesji możesz dodać ćwiczenie z biblioteki albo utworzyć własne i wykonać je od razu lub jako następne.",
+    "Biblioteka zawiera 12 ilustracji ćwiczeń, w tym ilustrację pompek.",
+    "Powiadomienie o aktualizacji pokazuje zmiany z wersji czekającej na instalację."
   ]
 }

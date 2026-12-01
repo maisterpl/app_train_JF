@@ -1,5 +1,6 @@
 """Generate PWA icons and a content-derived cache version (standard library only)."""
 import hashlib
+import json
 import re
 import struct
 import zlib
@@ -30,12 +31,26 @@ for size in (192, 512):
     (WEB / f'icon-{size}.png').write_bytes(icon(size))
 worker = WEB / 'service-worker.js'
 source = worker.read_text(encoding='utf-8')
+release = json.loads((WEB / 'release.json').read_text(encoding='utf-8'))
+if (not isinstance(release.get('version'), str) or not release['version'].strip()
+        or not isinstance(release.get('changes'), list) or not release['changes']
+        or any(not isinstance(change, str) or not change.strip() for change in release['changes'])):
+    raise SystemExit('Uzupełnij numer wersji i listę zmian w web/release.json.')
+metadata_pattern = r'^const RELEASE_INFO = .*;$'
+previous_metadata = re.search(metadata_pattern, source, flags=re.MULTILINE)
+metadata = f'const RELEASE_INFO = {json.dumps(release, ensure_ascii=False)};'
 neutral = re.sub(r"const RELEASE = '[^']*';", "const RELEASE = '';", source)
+neutral = re.sub(metadata_pattern, lambda _: metadata, neutral, flags=re.MULTILINE)
 digest = hashlib.sha256(neutral.encode())
 for file in sorted(WEB.iterdir()):
     if file.is_file() and file != worker:
         digest.update(file.name.encode())
         digest.update(file.read_bytes())
 version = digest.hexdigest()[:16]
-worker.write_text(re.sub(r"const RELEASE = '[^']*';", f"const RELEASE = '{version}';", source), encoding='utf-8')
+output = re.sub(r"const RELEASE = '[^']*';", f"const RELEASE = '{version}';", neutral)
+if source != output and previous_metadata:
+    previous = json.loads(previous_metadata.group()[len('const RELEASE_INFO = '):-1])
+    if previous and (release['version'] == previous['version'] or release['changes'] == previous['changes']):
+        print('Pakiet się zmienił. Przed publikacją nadaj nowy numer i opisz aktualne zmiany w web/release.json.')
+worker.write_text(output, encoding='utf-8')
 print(f'Gotowy pakiet statyczny web/; wersja cache: {version}')

@@ -2,10 +2,10 @@ import {clone,newState,validateState,uid,prescription,youtubeURL} from './domain
 
 export const MAX_BACKUP_BYTES=20*1024*1024;
 export function makeBackup(state,profileId=null) {
-  const data=clone(state);delete data.intervalExports;
+  const data=clone(state);data.calendar??=[];delete data.intervalExports;
   if(profileId) {
     data.profiles=data.profiles.filter(p=>p.id===profileId);
-    for(const key of ['weights','rms','plans','workouts']) data[key]=data[key].filter(r=>r.profile_id===profileId);
+    for(const key of ['weights','rms','plans','workouts','calendar']) data[key]=data[key].filter(r=>r.profile_id===profileId);
     data.activeProfileId=profileId;
   }
   data.imported=[];data.lastExportAt=null;data.revision=0;
@@ -56,10 +56,11 @@ export async function parseBackup(raw) {
 export function importBackup(target,prepared) {
   validateState(prepared.data);
   if((target.imported||[]).includes(prepared.fingerprint)) throw Error('Ten plik został już zaimportowany. Dane nie zostały powielone.');
-  const source=clone(prepared.data),maps={};
+  const source=clone(prepared.data),maps={};source.calendar??=[];target.calendar??=[];
+  const nestedIds=new Map();
   // Each import is a new, isolated set of profiles. Preserve historical values,
   // remapping references only; never recalculate historical loads from new RM.
-  for(const key of ['profiles','weights','rms','exercises','phases','slots','goals','plans','workouts']) maps[key]=new Map(source[key].map(r=>[r.id,uid()]));
+  for(const key of ['profiles','weights','rms','exercises','phases','slots','goals','plans','workouts','calendar']) maps[key]=new Map(source[key].map(r=>[r.id,uid()]));
   const stable=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
   const pick=(row,keys)=>Object.fromEntries(keys.map(k=>[k,row[k]??null]));
   // Reuse identical public definitions, so a copied profile can use its old RM
@@ -77,11 +78,12 @@ export function importBackup(target,prepared) {
   for(const r of source.slots) {r._sourceId=r.id;r.id=ref('slots',r.id);r.phase_id=ref('phases',r.phase_id);r.default_exercise_id=ref('exercises',r.default_exercise_id);r.allowed_exercise_ids=r.allowed_exercise_ids.map(id=>ref('exercises',id));} reuse('slots',source.slots);
   for(const r of source.goals) {r._sourceId=r.id;r.id=ref('goals',r.id);r.phase_id=ref('phases',r.phase_id);r.exercise_id=ref('exercises',r.exercise_id);} reuse('goals',source.goals);
   for(const k of ['weights','rms']) for(const r of source[k]) {r.id=ref(k,r.id);r.profile_id=ref('profiles',r.profile_id);if(k==='rms')r.exercise_id=ref('exercises',r.exercise_id);}
-  for(const r of source.plans) {r.id=ref('plans',r.id);r.profile_id=ref('profiles',r.profile_id);r.phase_id=ref('phases',r.phase_id);for(const i of r.items){i.id=uid();i.exercise_id=ref('exercises',i.exercise_id);i.slot_id=ref('slots',i.slot_id);}}
+  for(const r of source.plans) {r.id=ref('plans',r.id);r.profile_id=ref('profiles',r.profile_id);r.phase_id=ref('phases',r.phase_id);for(const i of r.items){const old=i.id;i.id=uid();nestedIds.set(old,i.id);i.exercise_id=ref('exercises',i.exercise_id);i.slot_id=ref('slots',i.slot_id);}}
   for(const w of source.workouts) {
     w.id=ref('workouts',w.id);w.profile_id=ref('profiles',w.profile_id);w.plan_id=ref('plans',w.plan_id);
-    for(const e of w.exercises) {e.id=uid();e.snapshot.exercise_id=ref('exercises',e.snapshot.exercise_id);e.snapshot.slot_id=maps.slots.get(e.snapshot.slot_id)??null;for(const r of e.sets) r.id=uid();}
+    for(const e of w.exercises) {const old=e.id;e.id=uid();nestedIds.set(old,e.id);e.snapshot.exercise_id=ref('exercises',e.snapshot.exercise_id);e.snapshot.slot_id=maps.slots.get(e.snapshot.slot_id)??null;for(const r of e.sets) r.id=uid();}
   }
+  for(const e of source.calendar){e.id=ref('calendar',e.id);e.profile_id=ref('profiles',e.profile_id);e.plan_id=ref('plans',e.plan_id);e.workout_id=ref('workouts',e.workout_id);for(const t of e.targets){t.exercise_id=ref('exercises',t.exercise_id);t.item_id=nestedIds.get(t.item_id)??uid();}}
   for(const k of Object.keys(maps)) target[k].push(...source[k]);
   target.activeProfileId=source.profiles[0].id;
   target.imported=[...(target.imported||[]),prepared.fingerprint];

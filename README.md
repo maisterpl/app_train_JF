@@ -1,5 +1,9 @@
 # Siła na trasę — lokalna PWA dla kolarza
 
+## Kalendarz treningowy
+
+Zakładka **Kalendarz** oferuje widoki miesiąca i tygodnia, terminy z godziną i notatką, przenoszenie, kopiowanie, anulowanie oraz rozpoczynanie sesji. Możesz rozplanować 1–52 tygodni przez przypisanie planów do dni tygodnia i zatwierdzenie podglądu. Gotowe zestawy biblioteki najpierw zapisz jako plan w zakładce Plany. Zakończenie sesji aktualizuje pełne lub częściowe wykonanie. Sesje bez wpisu są oznaczone jako dodatkowe. Kalendarz działa lokalnie i offline, jest objęty kopiami JSON, nie wysyła przypomnień. Zasady statystyk, analiza architektury i plan kolejnych etapów: [ROZBUDOWA.md](docs/ROZBUDOWA.md). Test przeglądarkowy: `npm run test:calendar` (uruchamia własny serwer; opcjonalnie `BROWSER_CHANNEL=msedge` albo `chrome`).
+
 Aktualna aplikacja jest w **`web/`**. To samodzielne HTML, CSS i JavaScript, z całą bazą treningową w **IndexedDB na urządzeniu użytkownika**. Nie potrzebuje Django, kont, SMTP, Google OAuth ani serwera bazy danych. Hosting udostępnia tylko publiczne pliki aplikacji i katalog ćwiczeń.
 
 Nie ma automatycznej synchronizacji telefonu z komputerem ani dostępu administratora do cudzych danych. Do przenoszenia służy **eksport/import JSON**. Profile oddzielają osoby lokalnie; nie są uwierzytelnianiem. Osoba z dostępem do tej samej przeglądarki może je przełączać.

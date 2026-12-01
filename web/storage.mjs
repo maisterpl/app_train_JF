@@ -1,3 +1,4 @@
+import {migrate} from './calendar.mjs';
 import {clone,newState,validateState} from './domain.mjs';
 
 export const DATABASE_NAME='sila-na-trase-local-v1';
@@ -52,6 +53,7 @@ export async function initialize(catalog) {
         store.put(newState(catalog),'state');
         return;
       }
+      migrate(state);store.put(state,'state');
       const pushUp=catalog.exercises.find(ex=>ex.id==='pompki');
       if(pushUp&&!state.exercises.some(ex=>ex.id===pushUp.id||(!ex.archived&&ex.name.trim().toLocaleLowerCase('pl')==='pompki'))) {
         state.exercises.push(pushUp);

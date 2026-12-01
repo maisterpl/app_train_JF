@@ -1,3 +1,5 @@
+import * as C from './calendar.mjs';
+import {calendarView} from './calendar-view.mjs';
 import * as ICA from './intervals-account.mjs';
 import * as ICU from './intervals.mjs';
 import * as D from './domain.mjs';
@@ -30,7 +32,7 @@ const workoutVideo=snapshot=>videoLink(snapshot.video_url||state.exercises.find(
 const head=(title,subtitle='',back='')=>`${back?link(back,'← Wróć','back'):''}<div class="heading"><div><span class="eyebrow">Twój trening, krok po kroku</span><h1>${esc(title)}</h1>${subtitle?`<p class="muted">${esc(subtitle)}</p>`:''}</div></div>`;
 let state,preparedImport=null,routeToken=0,editingSet=null,saving=false,lastSetAt=0,formSetId=D.uid(),registration=null;
 const drafts=new Map();
-let preparedPhase=null;
+let preparedPhase=null,preparedSchedule=null;
 function notice(message,error=false) {const el=$('#notice');el.textContent=message;el.dataset.error=String(error);el.hidden=false;if(error)el.scrollIntoView({block:'nearest'});}
 function clearNotice() {$('#notice').hidden=true;}
 async function commit(command) {const result=await mutate(command);state=result.state;return result.result;}
@@ -279,6 +281,7 @@ async function render() {
     else if(screen==='start') app.innerHTML=startView();
     else if(screen==='profiles') app.innerHTML=profilesView();
     else if(screen==='profile') app.innerHTML=r[1]==='new'?profileForm():r[1]==='edit'&&profile()?profileForm(true):profile()?profileView():emptyProfile();
+    else if(screen==='calendar') {preparedSchedule=null;app.innerHTML=calendarView(state,r,{esc,link,button,field,select,textarea,hidden,head});}
     else if(screen==='plans') app.innerHTML=plansView();
     else if(screen==='ai-training') app.innerHTML=aiTrainingView();
     else if(screen==='plan') app.innerHTML=r[1]==='custom'?customPlanNewView():r[1]==='new'?planNewView(r[2]):r[2]==='add'?planAddView(r[1]):r[2]==='item'?itemEditView(r[1],r[3]):planView(r[1]);
@@ -315,7 +318,15 @@ document.addEventListener('submit',async event=>{
   if(kind==='set-save' && Date.now()-lastSetAt<500)return;
   saving=true;clearNotice();const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
   try {
-    if(kind==='ai-prompt') {
+    if(kind==='calendar-add') {await commit(s=>C.add(s,values));go(`calendar/${values.date}/${route()[2]||'month'}`);render();notice('Trening zaplanowany.');}
+    else if(kind==='calendar-edit') {await commit(s=>C.edit(s,values.id,{...values,cancelled:form.elements.cancelled.checked}));go(`calendar/${values.date}/${route()[2]||'month'}`);render();notice('Zapisano zmiany.');}
+    else if(kind==='calendar-copy') {await commit(s=>C.copy(s,values.id,values.date));go(`calendar/${values.date}/${route()[2]||'month'}`);render();notice('Skopiowano trening.');}
+    else if(kind==='calendar-phase') {
+      const rows=C.preview(state,{date:values.date,weeks:values.weeks,days:Object.fromEntries(Array.from({length:7},(_,i)=>[i,values['day'+i]]))});
+      preparedSchedule={profileId:profile().id,revision:state.revision,rows:rows.map(r=>({...r,time:values.time}))};
+      $('#calendar-preview').innerHTML=`<h3>Podgląd · ${rows.length} treningów</h3><ul>${rows.map(r=>`<li>${r.date} ${esc(values.time)} · ${esc(D.byId(state.plans,r.plan_id).name)}</li>`).join('')}</ul>${button('calendar-save-phase','Zapisz harmonogram')}`;
+    }
+    else if(kind==='ai-prompt') {
       const prompt=trainingPrompt(values.ai_goal,values.ai_basis);
       const output=$('#ai-prompt-text');
       output.value=prompt;
@@ -442,7 +453,14 @@ document.addEventListener('click',async event=>{
   if(saving)return;saving=true;clearNotice();el.disabled=true;
   try {
     const r=route(),w=r[0]==='workout'?owns(D.byId(state.workouts,r[1])):null,e=w?.exercises[w.current_position];
-    if(action==='demo') {await commit(s=>D.seedDemo(s));go('start');notice('Dodano osobny profil DEMO.');}
+    if(action==='calendar-start') {const session=await commit(s=>C.start(s,el.dataset.id));go(`workout/${session.id}`);}
+    else if(action==='calendar-save-phase') {
+      if(!preparedSchedule||preparedSchedule.profileId!==profile()?.id)throw Error('Przygotuj ponownie podgląd.');
+      const preview=preparedSchedule;
+      await commit(s=>{if(s.revision!==preview.revision)throw Error('Dane się zmieniły. Przygotuj ponownie podgląd.');for(const row of preview.rows)C.add(s,row);});
+      preparedSchedule=null;render();notice('Zapisano harmonogram fazy.');
+    }
+    else if(action==='demo') {await commit(s=>D.seedDemo(s));go('start');notice('Dodano osobny profil DEMO.');}
     else if(action==='switch-profile') {await commit(s=>{D.byId(s.profiles,el.dataset.id);s.activeProfileId=el.dataset.id;});editingSet=null;go('start');}
     else if(action==='icu-reset') {
       const account=intervalAccounts.get(profile().id),id=el.dataset.id;if(!account)throw Error('Połącz konto.');
@@ -542,7 +560,7 @@ let releaseDialog;
 const shownReleases=new Set();
 function showRelease(info,available=false) {
   if(!info||typeof info.version!=='string'||!Array.isArray(info.changes))return;
-  const key=`sila-release-${available?'available':'installed'}-${info.version}`;
+  const key=`sila-release-${available?'available':'installed'}-${info.build??info.version}`;
   try {if(localStorage.getItem(key)==='hidden')return;}catch{}
   if(shownReleases.has(key))return;
   shownReleases.add(key);
@@ -557,11 +575,15 @@ function showRelease(info,available=false) {
   dialog.addEventListener('cancel',event=>{event.preventDefault();hide();});
   dialog.showModal();
 }
-function announceWaiting(worker) {
+function announceRelease(worker,available=false) {
   if(!worker)return;
   const channel=new MessageChannel();
   const timeout=setTimeout(()=>channel.port1.close(),5000);
-  channel.port1.onmessage=event=>{clearTimeout(timeout);channel.port1.close();showRelease(event.data,true);};
+  channel.port1.onmessage=event=>{
+    clearTimeout(timeout);channel.port1.close();
+    const current=available?registration?.waiting:navigator.serviceWorker.controller;
+    if(current===worker&&(available||!registration?.waiting))showRelease(event.data,available);
+  };
   worker.postMessage('release-info',[channel.port2]);
 }
 async function setupWorker() {
@@ -569,20 +591,28 @@ async function setupWorker() {
   if(!('serviceWorker' in navigator)||!isSecureContext){status.textContent='Offline wymaga HTTPS / localhost';return;}
   try {
     let controlled=Boolean(navigator.serviceWorker.controller);
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)location.reload();else {controlled=true;status.textContent='Gotowa offline';}});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)location.reload();else {controlled=true;status.textContent='Gotowa offline';announceRelease(navigator.serviceWorker.controller);}});
     registration=await navigator.serviceWorker.register('./service-worker.js',{scope:'./',updateViaCache:'none'});
-    const ready=()=>{status.textContent='Gotowa offline';if(registration.waiting){announceWaiting(registration.waiting);status.textContent='Nowa wersja czeka w Ustawieniach';if($('[data-action=apply-update]'))$('[data-action=apply-update]').hidden=false;}};
+    const ready=()=>{
+      status.textContent='Gotowa offline';
+      if(registration.waiting){
+        announceRelease(registration.waiting,true);
+        status.textContent='Nowa wersja czeka w Ustawieniach';
+        if($('[data-action=apply-update]'))$('[data-action=apply-update]').hidden=false;
+      } else if(navigator.serviceWorker.controller)announceRelease(navigator.serviceWorker.controller);
+    };
     navigator.serviceWorker.ready.then(ready);
-    registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker.addEventListener('statechange',()=>{if(worker.state==='installed'){ready();if(navigator.serviceWorker.controller)announceWaiting(worker);}if(worker.state==='redundant')status.textContent='Błąd przygotowania offline — otwórz ponownie online';});});
+    registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker.addEventListener('statechange',()=>{if(worker.state==='installed')ready();if(worker.state==='redundant')status.textContent='Błąd przygotowania offline — otwórz ponownie online';});});
     if(registration.active)ready();
   } catch {status.textContent='Nie udało się przygotować offline';}
 }
 try {
   const response=await fetch('./catalog.json');if(!response.ok)throw Error('Nie można wczytać katalogu ćwiczeń.');
   state=await initialize(await response.json());restoreIntervalAccounts();await render();
-  try{const release=await fetch('./release.json');if(release.ok)showRelease(await release.json());}catch{}
   setupWorker();
 } catch(error) {
   app.innerHTML=`<section class="card"><h1>Nie można otworzyć aplikacji</h1><p>${esc(error.message)}</p><p>Włącz zapis danych witryn i otwórz aplikację przez HTTPS lub localhost. Pierwsze uruchomienie wymaga połączenia. Nie czyść danych przeglądarki, jeśli masz w niej niezapisany eksport treningów.</p><button type="button" data-action="reload">Spróbuj ponownie</button></section>`;
   $('[data-action=reload]')?.addEventListener('click',()=>location.reload());
 }
+
+document.addEventListener('input',event=>{if(event.target.closest('[data-form=calendar-phase]')){preparedSchedule=null;const preview=$('#calendar-preview');if(preview)preview.textContent='Parametry zmienione — pokaż ponownie podgląd.';}});

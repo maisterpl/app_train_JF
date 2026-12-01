@@ -1,7 +1,8 @@
-const RELEASE = '832a4f17cd3ef184';
+const RELEASE = '868e7945aad095d4';
 const PREFIX='sila-local-shell-';
+const RELEASE_INFO = {"version": "2026-12-01.1", "changes": ["Kalendarz miesięczny i tygodniowy: planowanie, przenoszenie, kopiowanie i anulowanie treningów offline.", "Planowanie całej fazy z podglądem oraz tygodniowe i miesięczne statystyki realizacji sesji i serii.", "Treningi AI: przygotuj prompt do ChatGPT i zaimportuj całą fazę z pliku JSON lub wklejonej odpowiedzi.", "W trakcie sesji możesz dodać ćwiczenie z biblioteki albo utworzyć własne i wykonać je od razu lub jako następne.", "Biblioteka zawiera 12 ilustracji ćwiczeń, w tym ilustrację pompek.", "Powiadomienie o aktualizacji pokazuje zmiany z wersji czekającej na instalację."]};
 const CACHE=PREFIX+RELEASE;
-const ASSETS=['./','./index.html','./style.css','./app.mjs','./domain.mjs','./ai-training.mjs','./storage.mjs','./backup.mjs','./intervals.mjs','./intervals-account.mjs','./catalog.json','./release.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const ASSETS=['./','./index.html','./style.css','./app.mjs','./domain.mjs','./calendar.mjs','./calendar-view.mjs','./ai-training.mjs','./storage.mjs','./backup.mjs','./intervals.mjs','./intervals-account.mjs','./catalog.json','./release.json','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 const EXERCISE_IMAGES=[
   ...Array.from({length:11},(_,i)=>`./exercise-friel-ex-${i+1}.jpg`),
   './exercise-pompki.jpg',
@@ -16,7 +17,10 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const name of await caches.keys()) if(name.startsWith(PREFIX)&&name!==CACHE) await caches.delete(name);
   await self.clients.claim();
 })()));
-self.addEventListener('message',event=>{if(event.data==='activate') self.skipWaiting();if(event.data==='release-info'&&event.ports[0])event.waitUntil((async()=>{try{const cache=await caches.open(CACHE),response=await cache.match('./release.json');event.ports[0].postMessage(response?await response.json():null);}catch{event.ports[0].postMessage(null);}})());});
+self.addEventListener('message',event=>{
+  if(event.data==='activate') self.skipWaiting();
+  if(event.data==='release-info') event.ports[0]?.postMessage({...RELEASE_INFO,build:RELEASE});
+});
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin) return;
   event.respondWith((async()=>{

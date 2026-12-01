@@ -1,10 +1,12 @@
 # Wdrożenie lokalnej PWA
 
+Kalendarz jest częścią statycznego pakietu i działa offline; nie wymaga nowej usługi ani bazy serwerowej. Bezpieczna migracja lokalnych danych oraz testy przed publikacją: [ROZBUDOWA.md](ROZBUDOWA.md). Etap powiadomień Web Push nie został wdrożony.
+
 Publikowany jest **tylko folder `web/`**: HTML, CSS, JavaScript, publiczne dane faz i ćwiczeń, manifest, ikony i service worker. Nie publikuj całego katalogu projektu, bazy SQLite ani kopii użytkowników. Serwer nie przechowuje treningów; profile i sesje są w IndexedDB urządzenia. Konta, poczta, Google OAuth i panel administratora nie są częścią tej wersji.
 
 ## Hosting statyczny
 
-Po testach wykonaj `python scripts/build_local_release.py`, aby nowa zawartość dostała nową wersję cache. Pliki są już gotowe do umieszczenia na hostingu; nie wymagają instalowania zależności ani serwera Pythona online.
+Przed publikacją wpisz w `web/release.json` nowy numer wersji w polu `version` i listę faktycznych zmian w polu `changes`. Po testach wykonaj `python scripts/build_local_release.py`. Skrypt przypisze pakietowi nową wersję pamięci podręcznej i zapisze opis w jego service workerze. To ten opis użytkownik zobaczy przed instalacją. Hosting udostępnia gotowe pliki statyczne.
 
 `render.yaml` opisuje **Render Static Site**, bez płatnego serwera Django i dysku SQLite. Utworzenie usługi wymaga własnego konta i zaakceptowania konfiguracji w panelu. Sprawdź aktualne ceny i limity. W tej zmianie nie utworzono ani nie opublikowano usługi.
 
