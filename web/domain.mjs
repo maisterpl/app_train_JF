@@ -1,3 +1,4 @@
+import * as M from './muscles.mjs';
 import {validate as validateCalendar} from './calendar.mjs';
 // Domain rules are shared by the UI and Node tests. No network or storage here.
 export const clone = value => structuredClone(value);
@@ -44,7 +45,7 @@ export const byId = (rows, id) => {
 };
 export const activeProfile = state => state.profiles.find(p => p.id === state.activeProfileId);
 export function newState(catalog) {
-  return {schema_version:1, revision:0, activeProfileId:null, profiles:[], weights:[], rms:[], plans:[], workouts:[], calendar:[], imported:[], lastExportAt:null, ...clone(catalog)};
+  return M.migrateMuscles({schema_version:1, revision:0, activeProfileId:null, profiles:[], weights:[], rms:[], plans:[], workouts:[], calendar:[], imported:[], lastExportAt:null, ...clone(catalog)});
 }
 export function addProfile(s, values) {
   const row = {id:uid(), name:text(values.name,'Nazwa',100,true), notes:text(values.notes||'','Uwagi',10000), rounding_step:decimal(values.rounding_step??'2.5','Krok zaokrąglania',true)};
@@ -164,7 +165,7 @@ function exerciseFields(s,values,existing=null) {
   if(s.exercises.some(e=>e.id!==existing?.id&&!e.archived&&key(e.name)===key(name))&&(!existing?.archived||key(name)!==key(existing.name))) throw Error('Ćwiczenie o tej nazwie jest już w bazie. Wybierz je z listy lub podaj inną nazwę.');
   const mode=values.mode??existing?.mode;
   if(!['reps','time'].includes(mode)) throw Error('Wybierz sposób rejestrowania: powtórzenia albo czas.');
-  return {name,mode,category:text(values.category??existing?.category??'','Kategoria',100),description:text(values.description??existing?.description??'','Opis i technika',20000),load_notation:text(values.load_notation??existing?.load_notation??'','Sposób zapisu ciężaru',20000,true),photo:exercisePhoto(values.photo??existing?.photo??''),video_url:youtubeURL(values.video_url??existing?.video_url??'')};
+  return {muscles:clone(M.assignments(values.muscles??existing?.muscles)),muscle_options:clone(M.options(values.muscle_options??existing?.muscle_options)),name,mode,category:text(values.category??existing?.category??'','Kategoria',100),description:text(values.description??existing?.description??'','Opis i technika',20000),load_notation:text(values.load_notation??existing?.load_notation??'','Sposób zapisu ciężaru',20000,true),photo:exercisePhoto(values.photo??existing?.photo??''),video_url:youtubeURL(values.video_url??existing?.video_url??'')};
 }
 export function addExercise(s,values) {
   const ex={id:uid(),...exerciseFields(s,values),is_custom:true};
@@ -331,6 +332,7 @@ export function skip(s,id,exerciseId) { const w=activeWorkout(s,id); byId(w.exer
 export function finish(s,id,at=new Date().toISOString()) {
   const w=activeWorkout(s,id); timestamp(at);
   if(Date.parse(at)<Date.parse(w.started_at) || Date.parse(at)>Date.now()+300000) throw Error('Niepoprawny czas zakończenia.');
+  w.muscle_result={...M.calculateMuscles(w,s.muscle_config||M.DEFAULT_CONFIG),calculated_at:at};
   w.status='completed'; w.finished_at=at; w.rest_until=null;
 }
 export function exerciseProgress(s,profileId,exerciseId) {
@@ -393,5 +395,8 @@ export function validateState(s) {
       for(const [index,r] of ex.sets.entries()) { if(globalIds.has(r.id)) throw Error('Powtórzona seria.');globalIds.add(r.id);if(r.number!==index+1) throw Error('Niepoprawna numeracja serii.');decimal(r.weight,'Ciężar');text(r.note||'','Notatka',500);if(snap.mode==='time') {integer(r.seconds,'Czas');if(r.reps!=null) throw Error('Powtórzenia w ćwiczeniu na czas.');}else {integer(r.reps,'Powtórzenia');if(r.seconds!=null) throw Error('Czas w ćwiczeniu na powtórzenia.');} }
     }
   }
+  if(s.muscle_config!=null)M.validateConfig(s.muscle_config);
+  for(const ex of s.exercises){M.assignments(ex.muscles);M.options(ex.muscle_options);}
+  for(const w of s.workouts){for(const ex of w.exercises){M.assignments(ex.snapshot.muscles);M.options(ex.snapshot.muscle_options);}if(w.status!=='completed'&&w.muscle_result!=null)throw Error('Aktywna sesja nie może mieć zakończonej mapy mięśni.');M.validateResult(w.muscle_result,w);}
   return s;
 }

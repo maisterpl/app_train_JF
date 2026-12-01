@@ -32,6 +32,13 @@ for size in (192, 512):
 worker = WEB / 'service-worker.js'
 source = worker.read_text(encoding='utf-8')
 release = json.loads((WEB / 'release.json').read_text(encoding='utf-8'))
+history = json.loads((WEB / 'release-history.json').read_text(encoding='utf-8')).get('releases', [])
+if (not history or history[-1].get('version') != release.get('version')
+        or len({row.get('version') for row in history}) != len(history)
+        or any(not isinstance(row.get('changes'), list) or not row['changes']
+               or any(not isinstance(change, str) or not change.strip() for change in row['changes'])
+               for row in history)):
+    raise SystemExit('Uzupełnij historię wydań, unikalne wersje i opisy zmian w web/release-history.json.')
 if (not isinstance(release.get('version'), str) or not release['version'].strip()
         or not isinstance(release.get('changes'), list) or not release['changes']
         or any(not isinstance(change, str) or not change.strip() for change in release['changes'])):

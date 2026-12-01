@@ -1,5 +1,11 @@
 # Siła na trasę — lokalna PWA dla kolarza
 
+Okno aktualizacji pokazuje zbiorcze zmiany od wersji zainstalowanej na danym urządzeniu do nowego wydania, również po pominięciu kilku aktualizacji. Ten sam opis jest dostępny przed instalacją i po jej zastosowaniu. Jeżeli starszego pakietu nie można dokładnie rozpoznać, aplikacja zaznacza to i pokazuje pełną listę znanych zmian. W Ustawieniach wybierz **Sprawdź aktualizację**, a następnie **Zastosuj nową wersję**. Dane IndexedDB pozostają zachowane; przed aktualizacją zapisz serie.
+
+## Zaangażowanie mięśni
+
+Podsumowanie zakończonej sesji zawiera mapę SVG przód/tył z 19 grupami mięśniowymi, stałą skalą kolorów i szczegółami ćwiczeń po kliknięciu. Są to umowne punkty z rzeczywiście wykonanych serii, a nie pomiar fizjologiczny ani ocena regeneracji. Przypisania i konwencję ćwiczeń jednostronnych edytujesz w szczegółach ćwiczenia, wagi i progi w Ustawieniach. Wynik, konfiguracja i wersja algorytmu są utrwalane przy zakończeniu treningu. Starsze sesje wymagają świadomego obliczenia mapy. Wszystko działa offline i jest objęte kopiami JSON. Algorytm i zasady migracji: [MAPA_MIESNI.md](docs/MAPA_MIESNI.md). Test: `npm run test:muscles`.
+
 ## Kalendarz treningowy
 
 Podczas aktywnej sesji sekcja **Plan dzisiejszego treningu** jest domyślnie zwinięta. Pokazuje kolejność, parametry i postęp ćwiczeń; kliknięcie nazwy przełącza ćwiczenie. Niezapisane wartości formularza są szkicami oddzielnymi dla sesji, ćwiczenia i edytowanej serii, zachowywanymi po odświeżeniu tej samej karty. Nie trafiają do wyników ani kopii JSON do czasu kliknięcia **Zapisz serię**. Zamknięcie karty może usunąć szkice. Test: `npm run test:workout-plan`.

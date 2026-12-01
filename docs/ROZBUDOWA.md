@@ -1,6 +1,6 @@
 # Rozbudowa aplikacji — analiza i plan techniczny
 
-Stan prac: etapy 1 i 2 zatwierdzone, commity `d319ab0` i `a35e7d9`. Etap 3 do weryfikacji. Etapy 4–6 wymagają osobnej akceptacji. Niczego nie opublikowano ani nie uruchomiono usług płatnych.
+Stan prac: etapy 1–3 zatwierdzone, commity `d319ab0`, `a35e7d9` i `0f1141e`. Etap 4 do weryfikacji. Etapy 5–6 wymagają osobnej akceptacji. Niczego nie opublikowano ani nie uruchomiono usług płatnych.
 
 ## Obecna architektura
 
@@ -121,6 +121,38 @@ Zapis serii, poprawki i aktualizacje timera nie uruchamiają tej funkcji. Nie ma
 **Wyniki:** 6/6 wariantów testu przewijania zakończonych powodzeniem, regresja podglądu i szkiców 3/3 rozmiarów ekranu, testy Node 71/71, `git diff --check` bez błędów. Obejrzano zrzut telefonu: nazwa ćwiczenia znajduje się pod sticky nawigacją. Wygenerowano pakiet offline. Zmiany etapu 3 pozostają bez commita do akceptacji. Powtórzenie testu: `npm run test:workout-scroll` (opcjonalnie `$env:BROWSER_CHANNEL='msedge'` w PowerShell).
 
 Uzupełnienie przed commitem etapu 3: pod numerem edytowanej/nowej serii pokazujemy nazwę bieżącego ćwiczenia w tym samym rozmiarze i kroju co nagłówek serii.
+
+## Etap 4 — mapa zaangażowania mięśni
+
+W podsumowaniu zakończonej sesji dodano dwie autorskie, lokalne sylwetki SVG, 19 niezależnych grup i cztery poziomy koloru z legendą. Kliknięcie obszaru lub przycisku grupy pokazuje punkty, poziom, ćwiczenia i serie główne/pomocnicze/stabilizujące. Obszary obsługują także Enter i spację. Niepełne przypisania i założenia intensywności są opisane. Mapa jest wyraźnie oznaczona jako szacunek, bez interpretacji regeneracji lub ryzyka kontuzji.
+
+Biblioteka dostaje początkowe przypisania bez nadpisywania edycji użytkownika. Formularz w szczegółach ćwiczenia umożliwia zmianę roli i własnej wagi grupy oraz jawne określenie jednostronności i sposobu liczenia powtórzeń/czasu. Ustawienia zawierają kalibrację wag ról, progów i wartości referencyjnych. Wykonane serie przeliczane są wersjonowanym algorytmem punktowym; brak dodatkowego ciężaru nie zeruje masy ciała, a różne ćwiczenia nie są porównywane bezpośrednio kilogramami.
+
+**Historia i migracje:** addytywne przypisania w istniejącym rekordzie IndexedDB. Brak nowego magazynu, usuwania danych i migracji Django. Migawki przypisań są zachowywane w sesji; wynik, konfiguracja, wersja i czas obliczenia są utrwalane przy zakończeniu. Starsze zakończone sesje mają opcję świadomego obliczenia mapy z oznaczeniem późniejszego pochodzenia. Kopie JSON zachowują nowe dane; starsze kopie i Django schema 2 pozostają obsługiwane. Pełny wzór, założenia, ograniczenia i zasady wersjonowania: [MAPA_MIESNI.md](MAPA_MIESNI.md).
+
+**Pliki etapu 4:** nowe `web/muscles.mjs`, `web/muscle-view.mjs`, `tests/muscles.test.mjs`, `scripts/browser_muscles.cjs`, `docs/MAPA_MIESNI.md`; zmienione `web/app.mjs`, `web/domain.mjs`, `web/storage.mjs`, `web/backup.mjs`, `web/style.css`, `web/service-worker.js`, `web/release.json`, `package.json`, `README.md`, `docs/ROZBUDOWA.md`. Nie dodano zależności ani zewnętrznych usług. Grafiki są kodem SVG projektu.
+
+**Test ręczny:** w Ćwiczeniach wybierz ćwiczenie, rozwiń edytor mięśni i zapisz role/wagi. W Ustawieniach sprawdź progi. Rozpocznij nowy trening, wykonaj serie ciężarowe i ćwiczenie czasowe, zakończ. W podsumowaniu kliknij grupy na przodzie i tyle sylwetki, sprawdź listę wkładów i legendę. Zmień przypisanie w bibliotece i wróć do historii — utrwalone punkty mają pozostać bez zmian. Sprawdź odświeżenie offline, eksport/import JSON oraz świadome obliczenie mapy starszej sesji. Na aktywnym treningu sprawdź też nazwę ćwiczenia pod numerem serii.
+
+**Ograniczenia:** współczynniki i anatomia są schematyczne; model nie rozróżnia asymetrii stron ani aktywacji fizjologicznej. Własne i wcześniej importowane ćwiczenia bez rozpoznanych przypisań wymagają edycji. RPE/RIR nie są obecnie zbierane przez formularz — algorytm obsługuje je opcjonalnie bez dopisywania brakujących danych. Starsze aktywne sesje mogą zachować niepełne migawki. Nie wykonano testu na fizycznym Androidzie. Po akceptacji etapu 4 kolejny krok to osobne uzgodnienie infrastruktury powiadomień (etap 5).
+
+**Wyniki weryfikacji:** 85/85 testów Node, w tym 14 nowych testów mięśni. Playwright/Edge: mapa 3/3 rozmiarów ekranu, regresja kalendarza 3/3, plan i szkice aktywnej sesji 3/3, przewijanie 6/6 wariantów. Test mapy obejmuje ważoną serię i serię czasową, edycję i zapis konfiguracji, dwa SVG i 19 grup, klawiaturę, odświeżenie offline, zamrożenie historii, świadome obliczenie starej mapy i kopię JSON. Sprawdzono zgodność czcionki nazwy ćwiczenia pod numerem serii. Obejrzano zrzut mapy w układzie telefonu (`artifacts/muscles/`); wygenerowano pakiet offline `2026-12-01.4`. Zmiany etapu 4 pozostają bez commita do akceptacji.
+
+Uzupełnienie `2026-12-01.5`: zakładka Treningi jest wyróżniona na czerwono z małym napisem „Aktywny trening”, jeśli bieżący profil ma co najmniej jedną sesję active. Oznaczenie jest niezależne od otwartego ekranu, odświeża się po zmianie profilu i znika po zakończeniu/usunięciu ostatniej aktywnej sesji. Zastosowano także w mobilnej nawigacji; przewijanie nadal uwzględnia rzeczywistą wysokość paska.
+
+Uzupełnienie `2026-12-01.6`: formularz „Plan z fazy” aktualizuje domyślną nazwę przy zmianie fazy, np. „AA — mój trening” → „SM — mój trening”. Pierwsza ręczna zmiana nazwy wyłącza automatyczne nadpisywanie do końca pracy z tym formularzem.
+
+## Zbiorcze opisy aktualizacji — 2026-12-01.7
+
+Dodano chronologiczną historię wydań `web/release-history.json` i funkcję `releaseDifference` w `web/release-notes.js`. Nowy worker odczytuje metadane rzeczywiście zainstalowanego pakietu z jego cache, a gdy istnieją pozostałości innych oczekujących wydań, pyta aktywny worker zamiast wybierać losowy cache. W nowym pakiecie utrwala punkt początkowy przed usunięciem starego cache. Dzięki temu opis po aktualizacji nie traci informacji o poprzedniej wersji i działa offline.
+
+Znane starsze hashe są mapowane na chronologię funkcji, ponieważ w listopadowych pakietach numer w `release.json` nie zawsze był aktualizowany. W szczególności pakiet `832a4f17cd3ef184` miał numer `2026-11-19.4`, mimo że zawierał już ilustracje i treningi AI. Te funkcje nie są mu ponownie przedstawiane jako nowe. Wpisy `2026-11-24.1` i `.2` opisują te kroki rozwoju identyfikowane hashami. Jeżeli ani hash, ani numer nie określa wiarygodnego punktu startu, pokazujemy pełną historię do nowego wydania z jawnym opisem niepewności.
+
+Lista pomija już posiadane wydania, zbiera wszystkie pominięte aktualizacje i usuwa identyczne powtórzenia. Nagłówek podaje zakres „od … do …”. Starszy interfejs również otrzyma zbiorczą listę z nowego oczekującego workera; pełny nagłówek zakresu będzie dostępny po załadowaniu nowego interfejsu. Kolejne wydanie pokaże tylko późniejsze zmiany, a nie całą historię ponownie.
+
+Skrypt budujący waliduje historię i zgodność ostatniego wydania. Dodano `tests/release-notes.test.mjs` i `scripts/browser_release_difference.cjs` (`npm run test:release-difference`). Test prawdziwej wymiany SW w podkatalogu sprawdza przeskok `.1` → `.7`, pominięte wydania, pozostałość porzuconego cache, te same opisy przed/po instalacji, zachowanie danych po aktualizacji i odświeżeniu offline oraz następny przeskok `.7` → testowe `.8` z wyłącznie jedną nową zmianą. Zmiana nie dodaje migracji ani usług zewnętrznych.
+
+Weryfikacja wydania `.7`: testy Node 91/91, test prawdziwej aktualizacji SW zakończony powodzeniem; testy mapy i ostatnich poprawek formularza/nawigacji 3/3 rozmiarów ekranu. Nie dodajemy do repozytorium prywatnych danych ani roboczego folderu `zdjecia_cwiczen/`.
 
 ## Raport weryfikacji — 1 grudnia 2026
 

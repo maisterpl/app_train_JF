@@ -1,3 +1,5 @@
+import * as M from './muscles.mjs';
+import {muscleMapView,muscleDetails,muscleEditor,muscleConfigView} from './muscle-view.mjs';
 import * as C from './calendar.mjs';
 import {workoutPlan,WorkoutDrafts} from './workout-plan.mjs';
 import {calendarView} from './calendar-view.mjs';
@@ -70,6 +72,10 @@ function installationView() {
 }
 function go(path) { if(location.hash===`#/${path}`)render();else location.hash=`/${path}`; }
 function profileBar() {
+  const activeWorkout=state.workouts.some(w=>w.profile_id===state.activeProfileId&&w.status==='active');
+  const trainingTab=$('nav a[href="#/history"]');
+  trainingTab.classList.toggle('has-active-workout',activeWorkout);
+  trainingTab.querySelector('.active-workout-label').hidden=!activeWorkout;
   $('#active-profile').innerHTML=state.profiles.length?state.profiles.map(p=>`<option value="${esc(p.id)}" ${p.id===state.activeProfileId?'selected':''}>${esc(p.name)}</option>`).join(''):'<option value="">Dodaj pierwszy profil</option>';
   const first=route()[0]||'start';
   for(const a of document.querySelectorAll('nav a')) {const matches=a.hash===`#/${first}`||(first==='workout'&&a.hash==='#/history')||(first==='plan'&&a.hash==='#/plans')||(first==='exercise'&&a.hash==='#/exercises')||(first==='profiles'&&a.hash==='#/profile');if(matches)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
@@ -220,7 +226,7 @@ function workoutView(id) {
   const w=owns(D.byId(state.workouts,id));
   if(w.status==='completed') {
     const minutes=Math.max(0,Math.round((Date.parse(w.finished_at)-Date.parse(w.started_at))/60000));
-    return head('Trening zakończony',`${w.plan_name} · ${w.training_date} · ${minutes} min`,'history')+`<p class="info">Sesja zapisana na urządzeniu. Historyczne parametry i wyniki pozostają zachowane.</p>${w.exercises.map(e=>`<section class="card"><h2>${esc(e.snapshot.name)}</h2>${workoutVideo(e.snapshot)}${photoView(state.exercises.find(x=>x.id===e.snapshot.exercise_id)??e.snapshot)}<small>${e.skipped?'Oznaczone jako pominięte':'Wykonane serie: '+e.sets.length}</small><ul class="set-list">${e.sets.map(r=>`<li>Seria ${r.number}: <strong>${setResult(r,e.snapshot.mode==='time')}</strong></li>`).join('')||'<li>Brak zapisanych serii.</li>'}</ul>${link(`exercise/${e.snapshot.exercise_id}`,'Historia i wykres','')}<details><summary>Parametry zapisane w sesji</summary>${prescriptionSummary(e.snapshot)}<p>${esc(e.snapshot.load.explanation)}</p><p>1RM: ${n(e.snapshot.rm)} kg · masa ciała: ${n(e.snapshot.body_weight)} kg</p></details></section>`).join('')}<div class="actions">${link(`interval-export/${w.id}`,'Wyślij do Intervals.icu','button')}${link('plans','Wybierz kolejny trening','button')}${link('settings','Eksportuj dane')}</div>`;
+    return head('Trening zakończony',`${w.plan_name} · ${w.training_date} · ${minutes} min`,'history')+`<p class="info">Sesja zapisana na urządzeniu. Historyczne parametry i wyniki pozostają zachowane.</p>${muscleMapView(w,{esc,button})}${w.exercises.map(e=>`<section class="card"><h2>${esc(e.snapshot.name)}</h2>${workoutVideo(e.snapshot)}${photoView(state.exercises.find(x=>x.id===e.snapshot.exercise_id)??e.snapshot)}<small>${e.skipped?'Oznaczone jako pominięte':'Wykonane serie: '+e.sets.length}</small><ul class="set-list">${e.sets.map(r=>`<li>Seria ${r.number}: <strong>${setResult(r,e.snapshot.mode==='time')}</strong></li>`).join('')||'<li>Brak zapisanych serii.</li>'}</ul>${link(`exercise/${e.snapshot.exercise_id}`,'Historia i wykres','')}<details><summary>Parametry zapisane w sesji</summary>${prescriptionSummary(e.snapshot)}<p>${esc(e.snapshot.load.explanation)}</p><p>1RM: ${n(e.snapshot.rm)} kg · masa ciała: ${n(e.snapshot.body_weight)} kg</p></details></section>`).join('')}<div class="actions">${link(`interval-export/${w.id}`,'Wyślij do Intervals.icu','button')}${link('plans','Wybierz kolejny trening','button')}${link('settings','Eksportuj dane')}</div>`;
   }
   const e=w.exercises[w.current_position],p=e.snapshot,time=p.mode==='time',loadRow=p.load.series_loads?.[Math.min(e.sets.length,(p.load.series_loads?.length||1)-1)]||p.load;
   editingSet=drafts.selection(w.id,e.id);
@@ -248,7 +254,7 @@ function progressChart(points,time) {
 function exerciseView(id) {
   const ex=D.byId(state.exercises,id),rms=state.rms.filter(r=>r.profile_id===profile().id&&r.exercise_id===id).sort((a,b)=>b.date.localeCompare(a.date)),points=D.exerciseProgress(state,profile().id,id),time=ex.mode==='time';
   const history=state.workouts.filter(w=>w.profile_id===profile().id && w.exercises.some(e=>e.snapshot.exercise_id===id&&e.sets.length)).sort((a,b)=>b.training_date.localeCompare(a.training_date)||b.started_at.localeCompare(a.started_at));
-  return head(ex.name,ex.category,'exercises')+`${ex.is_custom?'<p><span class="badge">Ćwiczenie własne</span></p>':''}${ex.archived?'<p class="info">Ćwiczenie usunięto z aktywnej bazy. Jego dane są zachowane dla istniejących planów i historii.</p>':''}<div class="actions">${link(`exercise/${ex.id}/edit`,'Edytuj ćwiczenie')}${ex.is_custom===true&&!ex.archived?button('delete-exercise','Usuń ćwiczenie',`data-id="${esc(ex.id)}"`,'danger'):''}</div><section class="card">${videoLink(ex.video_url)}${photoView(ex)}<p>${esc(ex.description||'Brak danych')}</p><p><strong>Zapis obciążenia:</strong> ${esc(ex.load_notation||'Brak danych')}</p></section><section class="card" id="progress-chart"><h2>${time?'Progres czasu':'Progres maksymalnego ciężaru'}</h2><p class="muted">Jeden najlepszy wynik z każdej ukończonej sesji aktywnego profilu.${time?'':' Liczba powtórzeń daje kontekst obciążenia.'}</p>${progressChart(points,time)}</section>${!time?`<div class="grid"><form class="card" data-form="rm">${hidden('exercise_id',id)}<h2>Zapisz 1RM</h2><p>Serie treningowe nie zmieniają tej wartości automatycznie.</p>${field('date','Data',D.today(),'required','date')}${field('value','1RM (kg)','','required inputmode="decimal"')}<button type="submit">Zapisz ręczny 1RM</button></form><form class="card" data-form="estimate">${hidden('exercise_id',id)}<h2>Szacowanie 1RM · tabela 13.7</h2>${field('source_weight','Ciężar próby (kg)','','required inputmode="decimal"')}${select('source_reps','Powtórzenia próby',[4,5,6,7,8,9,10].map(v=>[v,v]),6)}${field('date','Data próby',D.today(),'required','date')}<button type="submit" class="secondary">Oblicz i sprawdź</button><div id="estimate-result"></div></form></div><section class="card"><h2>Historia 1RM</h2><ul class="list">${rms.map(r=>`<li>${esc(r.date)} · <strong>${n(r.value)} kg</strong> · ${r.is_estimated?'szacowany (próba '+n(r.source_weight)+' kg × '+r.source_reps+')':'wpis ręczny'}</li>`).join('')||'<li>Brak zapisanych wartości 1RM.</li>'}</ul></section>`:''}<section class="card"><h2>Historia ćwiczenia</h2>${history.length?history.map(w=>`<div class="phase-option"><h3>${esc(w.training_date)} · ${esc(w.plan_name)}</h3><small>${w.status==='active'?'W trakcie':'Zakończony'}</small><ul class="list">${w.exercises.filter(e=>e.snapshot.exercise_id===id).flatMap(e=>e.sets.map(r=>`<li>${r.number}. ${setResult(r,e.snapshot.mode==='time')}</li>`)).join('')}</ul>${link(`workout/${w.id}`,'Otwórz sesję','')}</div>`).join(''):'<p>To ćwiczenie nie ma jeszcze zapisanej historii.</p>'}</section>`;
+  return head(ex.name,ex.category,'exercises')+`${ex.is_custom?'<p><span class="badge">Ćwiczenie własne</span></p>':''}${ex.archived?'<p class="info">Ćwiczenie usunięto z aktywnej bazy. Jego dane są zachowane dla istniejących planów i historii.</p>':''}<div class="actions">${link(`exercise/${ex.id}/edit`,'Edytuj ćwiczenie')}${ex.is_custom===true&&!ex.archived?button('delete-exercise','Usuń ćwiczenie',`data-id="${esc(ex.id)}"`,'danger'):''}</div><section class="card">${videoLink(ex.video_url)}${photoView(ex)}<p>${esc(ex.description||'Brak danych')}</p><p><strong>Zapis obciążenia:</strong> ${esc(ex.load_notation||'Brak danych')}</p></section>${muscleEditor(ex,{esc,select,field,hidden})}<section class="card" id="progress-chart"><h2>${time?'Progres czasu':'Progres maksymalnego ciężaru'}</h2><p class="muted">Jeden najlepszy wynik z każdej ukończonej sesji aktywnego profilu.${time?'':' Liczba powtórzeń daje kontekst obciążenia.'}</p>${progressChart(points,time)}</section>${!time?`<div class="grid"><form class="card" data-form="rm">${hidden('exercise_id',id)}<h2>Zapisz 1RM</h2><p>Serie treningowe nie zmieniają tej wartości automatycznie.</p>${field('date','Data',D.today(),'required','date')}${field('value','1RM (kg)','','required inputmode="decimal"')}<button type="submit">Zapisz ręczny 1RM</button></form><form class="card" data-form="estimate">${hidden('exercise_id',id)}<h2>Szacowanie 1RM · tabela 13.7</h2>${field('source_weight','Ciężar próby (kg)','','required inputmode="decimal"')}${select('source_reps','Powtórzenia próby',[4,5,6,7,8,9,10].map(v=>[v,v]),6)}${field('date','Data próby',D.today(),'required','date')}<button type="submit" class="secondary">Oblicz i sprawdź</button><div id="estimate-result"></div></form></div><section class="card"><h2>Historia 1RM</h2><ul class="list">${rms.map(r=>`<li>${esc(r.date)} · <strong>${n(r.value)} kg</strong> · ${r.is_estimated?'szacowany (próba '+n(r.source_weight)+' kg × '+r.source_reps+')':'wpis ręczny'}</li>`).join('')||'<li>Brak zapisanych wartości 1RM.</li>'}</ul></section>`:''}<section class="card"><h2>Historia ćwiczenia</h2>${history.length?history.map(w=>`<div class="phase-option"><h3>${esc(w.training_date)} · ${esc(w.plan_name)}</h3><small>${w.status==='active'?'W trakcie':'Zakończony'}</small><ul class="list">${w.exercises.filter(e=>e.snapshot.exercise_id===id).flatMap(e=>e.sets.map(r=>`<li>${r.number}. ${setResult(r,e.snapshot.mode==='time')}</li>`)).join('')}</ul>${link(`workout/${w.id}`,'Otwórz sesję','')}</div>`).join(''):'<p>To ćwiczenie nie ma jeszcze zapisanej historii.</p>'}</section>`;
 }
 // Saved credentials use separate device storage, never the training state or backups.
 const intervalAccounts=new Map();
@@ -279,7 +285,7 @@ function syncIntervalFields() {
   $('#icu-export-help').textContent=!strength?'Powstanie notatka w kalendarzu, bez tworzenia aktywności.':existing?'Podsumowanie zostanie dodane jako komentarz do wybranej aktywności.':'Powstanie wykonany trening siłowy z datą i czasem sesji; bez wymyślonych pomiarów tętna, kalorii ani TSS.';
 }
 function settingsView() {
-  return head('Ustawienia','Kopie zapasowe i informacje o zapisie danych.')+intervalConnectionView()+`<section class="card"><h2>Twoje dane są na tym urządzeniu</h2><p>Aplikacja nie wysyła treningów na serwer. Profile są lokalne — telefon, komputer i różne przeglądarki mają oddzielne bazy. Nie ma kont ani podglądu danych innych osób przez administratora.</p><p class="warning">Wyczyszczenie danych witryny, tryb prywatny albo utrata urządzenia mogą usunąć historię. Regularnie pobieraj kopię JSON i przechowuj ją poza tą przeglądarką.</p><p>Ostatni pobrany eksport: <strong>${state.lastExportAt?esc(new Date(state.lastExportAt).toLocaleString('pl-PL')):'brak'}</strong>. Zapisz pobrany plik w bezpiecznym miejscu.</p><div class="actions">${button('export-all','Eksportuj wszystko · JSON','','')}${button('export-profile','Eksportuj aktywny profil',profile()?'':'disabled')}${button('export-csv','Wyniki profilu · CSV',profile()?'':'disabled')}</div></section><section class="card"><h2>Importuj kopię zapasową</h2><p>Obsługiwane: kopia JSON tej aplikacji oraz eksport JSON wersji Django (schema 2). CSV służy do analizy wyników, nie do odtwarzania danych.</p><p>Import dodaje nowe profile z dopiskiem „(import)”. Obecne dane pozostają zachowane. Ponowny import dokładnie tego samego pliku jest blokowany; import nie scala zmian między urządzeniami.</p><label for="import-file">Wybierz plik JSON (do 20 MB)</label><input id="import-file" type="file" accept="application/json,.json"><div id="import-preview"></div></section><section class="card"><h2>Praca offline i aktualizacje</h2><p id="storage-info">Sprawdzanie miejsca…</p><div class="actions">${button('persist','Poproś o trwałe przechowywanie')}${button('install','Zainstaluj aplikację','hidden')}${button('update','Sprawdź aktualizację')}${button('apply-update','Zastosuj nową wersję',registration?.waiting?'':'hidden')}</div><p>Najpierw otwórz aplikację online i zaczekaj na komunikat „Gotowa offline”. Potem wszystkie ekrany i zapis treningów działają bez sieci. Połączenie nie uruchamia synchronizacji danych.</p><p>Zmiana domeny lub przeglądarki wymaga eksportu i importu. Instalacja PWA również nie zastępuje kopii zapasowej.</p></section><section class="card"><h2>Dane DEMO</h2><p>Osobny profil z przykładowym planem, masą i 1RM. Liczby DEMO nie są zaleceniami Joe Friela.</p>${button('demo','Dodaj profil DEMO')}</section>`;
+  return head('Ustawienia','Kopie zapasowe i informacje o zapisie danych.')+intervalConnectionView()+muscleConfigView(state,{field})+`<section class="card"><h2>Twoje dane są na tym urządzeniu</h2><p>Aplikacja nie wysyła treningów na serwer. Profile są lokalne — telefon, komputer i różne przeglądarki mają oddzielne bazy. Nie ma kont ani podglądu danych innych osób przez administratora.</p><p class="warning">Wyczyszczenie danych witryny, tryb prywatny albo utrata urządzenia mogą usunąć historię. Regularnie pobieraj kopię JSON i przechowuj ją poza tą przeglądarką.</p><p>Ostatni pobrany eksport: <strong>${state.lastExportAt?esc(new Date(state.lastExportAt).toLocaleString('pl-PL')):'brak'}</strong>. Zapisz pobrany plik w bezpiecznym miejscu.</p><div class="actions">${button('export-all','Eksportuj wszystko · JSON','','')}${button('export-profile','Eksportuj aktywny profil',profile()?'':'disabled')}${button('export-csv','Wyniki profilu · CSV',profile()?'':'disabled')}</div></section><section class="card"><h2>Importuj kopię zapasową</h2><p>Obsługiwane: kopia JSON tej aplikacji oraz eksport JSON wersji Django (schema 2). CSV służy do analizy wyników, nie do odtwarzania danych.</p><p>Import dodaje nowe profile z dopiskiem „(import)”. Obecne dane pozostają zachowane. Ponowny import dokładnie tego samego pliku jest blokowany; import nie scala zmian między urządzeniami.</p><label for="import-file">Wybierz plik JSON (do 20 MB)</label><input id="import-file" type="file" accept="application/json,.json"><div id="import-preview"></div></section><section class="card"><h2>Praca offline i aktualizacje</h2><p id="storage-info">Sprawdzanie miejsca…</p><div class="actions">${button('persist','Poproś o trwałe przechowywanie')}${button('install','Zainstaluj aplikację','hidden')}${button('update','Sprawdź aktualizację')}${button('apply-update','Zastosuj nową wersję',registration?.waiting?'':'hidden')}</div><p>Najpierw otwórz aplikację online i zaczekaj na komunikat „Gotowa offline”. Potem wszystkie ekrany i zapis treningów działają bez sieci. Połączenie nie uruchamia synchronizacji danych.</p><p>Zmiana domeny lub przeglądarki wymaga eksportu i importu. Instalacja PWA również nie zastępuje kopii zapasowej.</p></section><section class="card"><h2>Dane DEMO</h2><p>Osobny profil z przykładowym planem, masą i 1RM. Liczby DEMO nie są zaleceniami Joe Friela.</p>${button('demo','Dodaj profil DEMO')}</section>`;
 }
 async function render() {
   if(!state) return;
@@ -342,7 +348,15 @@ document.addEventListener('submit',async event=>{
   if(kind==='set-save' && Date.now()-lastSetAt<500)return;
   saving=true;clearNotice();const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
   try {
-    if(kind==='calendar-add') {await commit(s=>C.add(s,values));go(`calendar/${values.date}/${route()[2]||'month'}`);render();notice('Trening zaplanowany.');}
+    if(kind==='muscle-assignments') {
+      const rows=Object.keys(M.GROUPS).filter(id=>values['muscle-'+id]).map(group=>({group,role:values['muscle-'+group],weight:values['muscle-weight-'+group]===''?null:Number(values['muscle-weight-'+group])}));
+      await commit(s=>{const ex=D.byId(s.exercises,values.exercise_id);ex.muscles=M.assignments(rows);ex.muscle_options=M.options({unilateral:form.elements.unilateral.checked,count:values['muscle-count']});});render();notice('Zapisano przypisania dla kolejnych treningów.');
+    }
+    else if(kind==='muscle-config') {
+      const config={weights:Object.fromEntries(Object.keys(M.ROLES).map(id=>[id,Number(values['role-'+id])])),...Object.fromEntries(['medium','high','referenceReps','referenceSeconds','referenceTempo','referenceIntensity'].map(k=>[k,Number(values[k])]))};
+      await commit(s=>s.muscle_config=M.validateConfig(config));render();notice('Zapisano kalibrację kolejnych map.');
+    }
+    else if(kind==='calendar-add') {await commit(s=>C.add(s,values));go(`calendar/${values.date}/${route()[2]||'month'}`);render();notice('Trening zaplanowany.');}
     else if(kind==='calendar-edit') {await commit(s=>C.edit(s,values.id,{...values,cancelled:form.elements.cancelled.checked}));go(`calendar/${values.date}/${route()[2]||'month'}`);render();notice('Zapisano zmiany.');}
     else if(kind==='calendar-copy') {await commit(s=>C.copy(s,values.id,values.date));go(`calendar/${values.date}/${route()[2]||'month'}`);render();notice('Skopiowano trening.');}
     else if(kind==='calendar-phase') {
@@ -477,7 +491,19 @@ document.addEventListener('click',async event=>{
   if(saving)return;saving=true;clearNotice();el.disabled=true;
   try {
     const r=route(),w=r[0]==='workout'?owns(D.byId(state.workouts,r[1])):null,e=w?.exercises[w.current_position];
-    if(action==='calendar-start') {const session=await commit(s=>C.start(s,el.dataset.id));go(`workout/${session.id}`);}
+    if(action==='muscle-detail') {
+      const section=el.closest('.muscle-map'),session=owns(D.byId(state.workouts,section.dataset.workout));
+      $('#muscle-detail').innerHTML=muscleDetails(session.muscle_result,el.dataset.muscle,esc);
+    }
+    else if(action==='muscle-legacy') {
+      if(confirm('Obliczyć i utrwalić mapę ze współczesnych przypisań mięśni? Wyniki serii pozostaną bez zmian.')){
+        await commit(s=>{const session=D.byId(s.workouts,el.dataset.id);if(session.profile_id!==s.activeProfileId||session.status!=='completed'||session.muscle_result)throw Error('Mapa już istnieje lub trening jest niedostępny.');
+          for(const ex of session.exercises){const current=D.byId(s.exercises,ex.snapshot.exercise_id);if(ex.snapshot.muscles===undefined)ex.snapshot.muscles=D.clone(current.muscles||[]);if(ex.snapshot.muscle_options===undefined)ex.snapshot.muscle_options=D.clone(M.options(current.muscle_options));}
+          session.muscle_result={...M.calculateMuscles(session,s.muscle_config||M.DEFAULT_CONFIG),historical:true,calculated_at:new Date().toISOString()};
+        });render();
+      }
+    }
+    else if(action==='calendar-start') {const session=await commit(s=>C.start(s,el.dataset.id));go(`workout/${session.id}`);}
     else if(action==='calendar-save-phase') {
       if(!preparedSchedule||preparedSchedule.profileId!==profile()?.id)throw Error('Przygotuj ponownie podgląd.');
       const preview=preparedSchedule;
@@ -549,6 +575,7 @@ document.addEventListener('click',async event=>{
   finally{saving=false;if(el.isConnected)el.disabled=false;}
 });
 document.addEventListener('input',event=>{
+  if(event.target.matches('[data-form=plan-create] [name=name]'))event.target.form.dataset.nameEdited='true';
   if(event.target.closest('[data-form=ai-preview]')) {
     preparedPhase=null;
     $('#ai-preview').textContent='';
@@ -559,6 +586,9 @@ document.addEventListener('input',event=>{
 });
 document.addEventListener('change',async event=>{
   try {
+    const planForm=event.target.closest('[data-form=plan-create]');
+    if(planForm&&event.target.name==='name')planForm.dataset.nameEdited='true';
+    if(planForm&&event.target.name==='phase_id'&&planForm.dataset.nameEdited!=='true')planForm.elements.name.value=`${D.byId(state.phases,event.target.value).code} — mój trening`;
     if(event.target.closest('#set-form'))rememberDraft();
     if(event.target.closest('[data-form=icu-export]'))syncIntervalFields();
     if(event.target.closest('[data-form=custom-item]')&&['exercise_id','basis'].includes(event.target.name))syncCustomFields();
@@ -593,7 +623,8 @@ function showRelease(info,available=false) {
   releaseDialog?.close();releaseDialog?.remove();
   const dialog=document.createElement('dialog');releaseDialog=dialog;dialog.className='release-dialog';
   dialog.setAttribute('aria-labelledby','release-title');
-  dialog.innerHTML=`<h2 id="release-title">${available?'Dostępna jest nowa aktualizacja':'Co nowego w aplikacji'}</h2><p>Wersja ${esc(info.version)}${available?' jest gotowa do zainstalowania.':' jest już uruchomiona.'}</p><ul>${info.changes.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>${available?'<p>Zapisz serię przed aktualizacją. Przejdź do Ustawień, aby zastosować nową wersję.</p>':''}<label class="release-choice"><input type="checkbox" id="release-hide"> Nie pokazuj ponownie dla tej wersji</label><div class="actions"><button type="button" id="release-close">${available?'Później':'Zamknij'}</button>${available?'<button type="button" id="release-settings" class="secondary">Przejdź do aktualizacji</button>':''}</div>`;
+  const comparison=info.comparison==='known'?`<p><strong>Zmiany od wersji ${esc(info.fromVersion)} do ${esc(info.toVersion||info.version)}</strong></p>`:info.comparison==='unknown'?'<p>Nie udało się dokładnie rozpoznać poprzedniej wersji na urządzeniu. Poniżej pełna lista znanych zmian do tej aktualizacji.</p>':'';
+  dialog.innerHTML=`<h2 id="release-title">${available?'Dostępna jest nowa aktualizacja':'Co nowego w aplikacji'}</h2><p>Wersja ${esc(info.version)}${available?' jest gotowa do zainstalowania.':' jest już uruchomiona.'}</p>${comparison}<ul>${info.changes.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>${available?'<p>Zapisz serię przed aktualizacją. Przejdź do Ustawień, aby zastosować nową wersję.</p>':''}<label class="release-choice"><input type="checkbox" id="release-hide"> Nie pokazuj ponownie dla tej wersji</label><div class="actions"><button type="button" id="release-close">${available?'Później':'Zamknij'}</button>${available?'<button type="button" id="release-settings" class="secondary">Przejdź do aktualizacji</button>':''}</div>`;
   document.body.append(dialog);
   const hide=()=>{if(dialog.querySelector('#release-hide').checked){try{localStorage.setItem(key,'hidden');}catch{notice('Nie udało się zapamiętać wyboru w tej przeglądarce.',true);}}dialog.close();};
   dialog.querySelector('#release-close').addEventListener('click',hide);
@@ -645,3 +676,5 @@ document.addEventListener('input',event=>{if(event.target.closest('[data-form=ca
 
 document.addEventListener('toggle',event=>{if(event.target.id==='workout-overview'){const id=event.target.dataset.workout;if(event.target.open)openWorkoutPlans.add(id);else openWorkoutPlans.delete(id);}},true);
 window.addEventListener('pagehide',rememberDraft);
+
+document.addEventListener('keydown',event=>{const region=event.target.closest('.muscle-region');if(region&&['Enter',' '].includes(event.key)){event.preventDefault();region.dispatchEvent(new MouseEvent('click',{bubbles:true}));}});

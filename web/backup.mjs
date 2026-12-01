@@ -1,3 +1,4 @@
+import * as M from './muscles.mjs';
 import {clone,newState,validateState,uid,prescription,youtubeURL} from './domain.mjs';
 
 export const MAX_BACKUP_BYTES=20*1024*1024;
@@ -57,6 +58,7 @@ export function importBackup(target,prepared) {
   validateState(prepared.data);
   if((target.imported||[]).includes(prepared.fingerprint)) throw Error('Ten plik został już zaimportowany. Dane nie zostały powielone.');
   const source=clone(prepared.data),maps={};source.calendar??=[];target.calendar??=[];
+  M.migrateMuscles(source);
   const nestedIds=new Map();
   // Each import is a new, isolated set of profiles. Preserve historical values,
   // remapping references only; never recalculate historical loads from new RM.
@@ -65,9 +67,9 @@ export function importBackup(target,prepared) {
   const pick=(row,keys)=>Object.fromEntries(keys.map(k=>[k,row[k]??null]));
   // Reuse identical public definitions, so a copied profile can use its old RM
   // with newly created plans. Different conventions remain separate definitions.
-  const definitionKeys={exercises:['name','mode','category','description','load_notation','is_custom','video_url','photo','archived'],phases:['code','name','description','is_demo','source','sessions_min','sessions_max','sessions_unlimited','weekly_min','weekly_max'],slots:['phase_id','position','title','category','default_exercise_id','allowed_exercise_ids','prescription'],goals:['phase_id','exercise_id','multiplier_min','multiplier_max','target_reps','source','notes']};
+  const definitionKeys={exercises:['name','mode','category','description','load_notation','is_custom','video_url','photo','archived','muscles','muscle_options'],phases:['code','name','description','is_demo','source','sessions_min','sessions_max','sessions_unlimited','weekly_min','weekly_max'],slots:['phase_id','position','title','category','default_exercise_id','allowed_exercise_ids','prescription'],goals:['phase_id','exercise_id','multiplier_min','multiplier_max','target_reps','source','notes']};
   const reuse=(key,rows)=>{
-    const signature=r=>stable({...pick(r,definitionKeys[key]),...(key==='slots'?{prescription:prescription(r.prescription)}:{}),...(key==='exercises'?{photo:r.photo||null,video_url:youtubeURL(r.video_url??'')||null,is_custom:Boolean(r.is_custom),archived:Boolean(r.archived)}:{})});
+    const signature=r=>stable({...pick(r,definitionKeys[key]),...(key==='slots'?{prescription:prescription(r.prescription)}:{}),...(key==='exercises'?{muscles:r.muscles||[],muscle_options:M.options(r.muscle_options),photo:r.photo||null,video_url:youtubeURL(r.video_url??'')||null,is_custom:Boolean(r.is_custom),archived:Boolean(r.archived)}:{})});
     const existing=new Map(target[key].map(r=>[signature(r),r.id]));
     source[key]=rows.filter(r=>{const id=existing.get(signature(r));if(id){maps[key].set(r._sourceId,id);return false;}delete r._sourceId;return true;});
   };
@@ -85,6 +87,7 @@ export function importBackup(target,prepared) {
   }
   for(const e of source.calendar){e.id=ref('calendar',e.id);e.profile_id=ref('profiles',e.profile_id);e.plan_id=ref('plans',e.plan_id);e.workout_id=ref('workouts',e.workout_id);for(const t of e.targets){t.exercise_id=ref('exercises',t.exercise_id);t.item_id=nestedIds.get(t.item_id)??uid();}}
   for(const k of Object.keys(maps)) target[k].push(...source[k]);
+  if(target.muscle_config==null&&source.muscle_config!=null)target.muscle_config=clone(source.muscle_config);
   target.activeProfileId=source.profiles[0].id;
   target.imported=[...(target.imported||[]),prepared.fingerprint];
   validateState(target);

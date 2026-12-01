@@ -1,3 +1,4 @@
+import {migrateMuscles} from './muscles.mjs';
 import {migrate} from './calendar.mjs';
 import {clone,newState,validateState} from './domain.mjs';
 
@@ -53,12 +54,12 @@ export async function initialize(catalog) {
         store.put(newState(catalog),'state');
         return;
       }
-      migrate(state);store.put(state,'state');
+      migrate(state);
       const pushUp=catalog.exercises.find(ex=>ex.id==='pompki');
       if(pushUp&&!state.exercises.some(ex=>ex.id===pushUp.id||(!ex.archived&&ex.name.trim().toLocaleLowerCase('pl')==='pompki'))) {
         state.exercises.push(pushUp);
-        store.put(state,'state');
       }
+      migrateMuscles(state);store.put(state,'state');
     };
     tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
   });

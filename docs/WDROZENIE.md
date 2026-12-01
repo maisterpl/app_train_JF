@@ -8,6 +8,8 @@ Publikowany jest **tylko folder `web/`**: HTML, CSS, JavaScript, publiczne dane 
 
 Przed publikacją wpisz w `web/release.json` nowy numer wersji w polu `version` i listę faktycznych zmian w polu `changes`. Po testach wykonaj `python scripts/build_local_release.py`. Skrypt przypisze pakietowi nową wersję pamięci podręcznej i zapisze opis w jego service workerze. To ten opis użytkownik zobaczy przed instalacją. Hosting udostępnia gotowe pliki statyczne.
 
+W `web/release-history.json` dopisz na końcu nowe wydanie z **wyłącznie zmianami tego wydania**; zachowaj wcześniejsze wpisy. Ostatni numer musi odpowiadać `release.json` — sprawdza to skrypt budujący. Na urządzeniu opis aktualizacji agreguje wpisy po wersji faktycznie zainstalowanej, również gdy pominięto kilka wydań. Historia i informacja o poprzednim pakiecie są dostępne offline. Znane starsze wydania ze wspólnym numerem rozpoznajemy po hashu pakietu; jeśli punktu początkowego nie da się ustalić, interfejs uczciwie pokazuje pełną listę znanych zmian. Sam push na GitHub nie zastępuje wdrożenia na Render, jeśli Auto Deploy jest wyłączone.
+
 `render.yaml` opisuje **Render Static Site**, bez płatnego serwera Django i dysku SQLite. Utworzenie usługi wymaga własnego konta i zaakceptowania konfiguracji w panelu. Sprawdź aktualne ceny i limity. W tej zmianie nie utworzono ani nie opublikowano usługi.
 
 Można połączyć repozytorium ręcznie przez **New → Static Site**:

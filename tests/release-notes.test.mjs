@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import '../web/release-notes.js';
+const diff=globalThis.releaseDifference;
+const records=[{version:'1',changes:['a']},{version:'2',changes:['b']},{version:'3',changes:['c','b']}];
+test('skipped versions are accumulated without repeating installed or duplicate notes',()=>{const r=diff({version:'3'},records,{version:'1'});assert.deepEqual(r.changes,['b','c']);assert.equal(r.fromVersion,'1');assert.equal(r.comparison,'known');});
+test('unknown installed versions show full list with an honest unknown baseline',()=>{const r=diff({version:'3'},records,{version:'old'});assert.deepEqual(r.changes,['a','b','c']);assert.equal(r.comparison,'unknown');assert.equal(diff({version:'3'},records,null,true).comparison,'unknown');assert.equal(diff({version:'3'},records,null).comparison,'first');});
+test('legacy reused version is resolved by actual package hash',()=>{const history=JSON.parse(readFileSync(new URL('../web/release-history.json',import.meta.url)));const current=history.releases.at(-1),r=diff(current,history.releases,{version:'2026-11-19.4',build:'832a4f17cd3ef184'});assert.equal(r.comparison,'known');assert(r.changes.some(c=>c.includes('Kalendarz')));assert(!r.changes.some(c=>c.startsWith('Treningi AI:')));assert(!r.changes.some(c=>c.includes('Biblioteka zawiera 12')));});
+test('same version rebuilds and downgrades do not pretend to be exact forward diffs',()=>{assert.match(diff({version:'2',build:'new'},records,{version:'2',build:'old'}).changes[0],/Poprawki pakietu/);assert.equal(diff({version:'1'},records,{version:'3'}).comparison,'unknown');});
+test('each version from the real catalog receives only its later fixes',()=>{const h=JSON.parse(readFileSync(new URL('../web/release-history.json',import.meta.url))).releases;for(let i=0;i<h.length-1;i++){const r=diff(h.at(-1),h,{version:h[i].version,build:h[i].builds?.[0]});assert.deepEqual(r.changes,[...new Set(h.slice(i+1).flatMap(x=>x.changes))]);}});
+test('a reused legacy number without a recognized hash remains unknown',()=>{const h=JSON.parse(readFileSync(new URL('../web/release-history.json',import.meta.url))).releases;assert.equal(diff(h.at(-1),h,{version:'2026-11-19.4',build:'unrecognized'}).comparison,'unknown');});

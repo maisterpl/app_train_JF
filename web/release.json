@@ -1,6 +1,12 @@
 {
-  "version": "2026-12-01.3",
+  "version": "2026-12-01.7",
   "changes": [
+    "Opis aktualizacji pokazuje zbiorcze zmiany od wersji zainstalowanej na tym urządzeniu, także po pominięciu kilku wydań.",
+    "Zmiana fazy przy tworzeniu planu aktualizuje domyślną nazwę, zachowując nazwę wpisaną ręcznie.",
+    "Zakładka Treningi ma czerwone wyróżnienie i napis Aktywny trening, gdy wybrany profil ma niezakończoną sesję.",
+    "Mapa zaangażowania 19 grup mięśniowych w podsumowaniu sesji: sylwetki przód/tył, punkty i szczegóły ćwiczeń.",
+    "Edytowalne przypisania mięśni i konwencja ćwiczeń jednostronnych oraz konfiguracja wag i progów w Ustawieniach.",
+    "Wersja algorytmu, konfiguracja i wynik są zachowywane z treningiem; starsze mapy oblicza się wyłącznie na życzenie.",
     "Pod numerem serii podczas treningu widoczna jest nazwa bieżącego ćwiczenia.",
     "Po zmianie ćwiczenia przyciskami lub z listy planu nagłówek pojawia się u góry ekranu, poniżej przyklejonej nawigacji. Zapis serii nie przewija strony.",
     "Przewijanie uwzględnia preferencję ograniczonego ruchu i nie otwiera klawiatury ekranowej.",
