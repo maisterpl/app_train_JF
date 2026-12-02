@@ -3,10 +3,48 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as D from '../web/domain.mjs';
 import * as B from '../web/backup.mjs';
+import {importTrainingPhase} from '../web/ai-training.mjs';
 const catalog=JSON.parse(fs.readFileSync(new URL('../web/catalog.json',import.meta.url)));
 function demo(){const s=D.newState(catalog);D.seedDemo(s);return s;}
 function session(s=demo()){const w=D.startWorkout(s,s.plans[0].id);return {s,w,ex:w.exercises[0]};}
 const save=(s,w,ex,values={})=>D.saveSet(s,w.id,ex.id,{id:D.uid(),weight:'60',reps:8,note:'',...values});
+
+test('exercise creation normalizes optional fields and rejects a missing name',()=>{
+  const s=demo(), count=s.exercises.length;
+  for(const name of [undefined,null,'','  '])assert.throws(()=>D.addExercise(s,{name}),/Podaj nazwę ćwiczenia/);
+  assert.equal(s.exercises.length,count);
+  const ex=D.addExercise(s,{name:'  Moje ćwiczenie  ',category:null,mode:null,load_notation:null,photo:null,video_url:undefined});
+  assert.deepEqual([ex.name,ex.mode,ex.load_notation,ex.category,ex.description,ex.photo,ex.video_url],
+    ['Moje ćwiczenie','reps',D.DEFAULT_EXERCISE_LOAD,'','','','']);
+  D.updateExercise(s,ex.id,{name:'Zmieniona nazwa'});
+  assert.equal(ex.name,'Zmieniona nazwa');
+});
+
+test('legacy exercise with missing optional fields can be edited without rewriting history',()=>{
+  const {s,w,ex}=session();
+  save(s,w,ex);
+  D.finish(s,w.id);
+  const previous=D.clone(w);
+  const legacy=D.byId(s.exercises,ex.snapshot.exercise_id);
+  delete legacy.load_notation;
+  legacy.video_url=null;
+  legacy.photo=null;
+  const restored=B.makeBackup(s);
+  D.validateState(restored.data);
+  D.updateExercise(s,legacy.id,{description:'Opis z edycji'});
+  assert.equal(legacy.load_notation,D.DEFAULT_EXERCISE_LOAD);
+  assert.equal(legacy.description,'Opis z edycji');
+  assert.deepEqual(w,previous);
+});
+
+test('AI imports exercises using the same library defaults',()=>{
+  const s=demo();
+  importTrainingPhase(s,s.activeProfileId,{name:'Faza',weeks:1,sessions:[{
+    name:'A',week_from:1,week_to:1,exercises:[{name:'Ćwiczenie AI',mode:'reps',sets:2,reps:8,rest_seconds:60,basis:'none'}],
+  }]});
+  assert.equal(s.exercises.at(-1).load_notation,D.DEFAULT_EXERCISE_LOAD);
+  D.validateState(s);
+});
 
 test('1RM percentages use 1RM, decimal calculations do not drift',()=>{
   const r=D.calculateLoad({basis:'rm',percent_min:'60'},'100','80','2.5');assert.equal(r.min,'60');assert.match(r.explanation,/60% × 100 kg 1RM/);

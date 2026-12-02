@@ -57,7 +57,7 @@ export function importTrainingPhase(state,profileId,phase) {
       const exerciseName=text(item.name,'Nazwa ćwiczenia',160,true);
       let exercise=state.exercises.find(ex=>!ex.archived&&nameKey(ex.name)===nameKey(exerciseName));
       if(exercise&&exercise.mode!==item.mode)throw Error(`Ćwiczenie „${exerciseName}” ma w bibliotece inny tryb. Popraw plik lub zmień nazwę wariantu.`);
-      if(!exercise)exercise=addExercise(state,{name:exerciseName,mode:item.mode,load_notation:item.load_notation??'Łączny dodatkowy ciężar w kg'});
+      if(!exercise)exercise=addExercise(state,{name:exerciseName,mode:item.mode,load_notation:item.load_notation});
       addCustomPlanItem(state,plan.id,{exercise_id:exercise.id,sets_min:item.sets,reps_min:item.reps,reps_max:item.reps_max,seconds:item.seconds,
         rest_seconds:item.rest_seconds,basis:item.basis,percent_min:item.percent,percent_max:item.percent_max,fixed_weight:item.fixed_weight,tempo:item.tempo,notes:item.notes});
     }

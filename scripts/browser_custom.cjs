@@ -18,16 +18,30 @@ async function saveSet(page){await page.locator('#set-form button[type=submit]')
     for(const mobile of [false,true]){
       const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},isMobile:mobile,hasTouch:mobile,acceptDownloads:true});
       const page=await context.newPage(),errors=[],posts=[],external=[];let acceptDialogs=true;
+      const releaseClose=page.locator('#release-close');
+      await page.addLocatorHandler(releaseClose,()=>releaseClose.click());
       const video='https://www.youtube.com/watch?v=AbCdEfGhI12';
       page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()!=='GET')posts.push(r.url());if(new URL(r.url()).origin!==new URL(origin).origin)external.push(r.url());});page.on('dialog',d=>acceptDialogs?d.accept():d.dismiss());
-      await view(page,'start');await page.locator('[data-action=demo]').click();await page.getByRole('heading',{name:'Cześć, Kolarz DEMO'}).waitFor();await page.evaluate(()=>navigator.serviceWorker.ready);await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+      await view(page,'start');await page.locator('[data-action=demo]').click();await page.getByRole('heading',{name:'Cześć, Kolarz DEMO'}).waitFor();await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
       const original=await state(page);
+      await view(page,'exercises');await page.getByRole('link',{name:'Dodaj własne ćwiczenie',exact:true}).click();
+      const create=page.locator('[data-form=exercise-create] button[type=submit]');
+      await create.click();
+      assert.equal(await page.locator('#name').evaluate(input=>input.validationMessage),'Podaj nazwę ćwiczenia.');
+      await page.locator('#name').fill('Ćwiczenie bez dodatków');await create.click();
+      await page.getByRole('heading',{name:'Ćwiczenie bez dodatków',exact:true}).waitFor();
+      const minimal=(await state(page)).exercises.at(-1);
+      assert.deepEqual([minimal.category,minimal.description,minimal.photo,minimal.video_url],['','','','']);
+      await page.getByRole('link',{name:'Edytuj ćwiczenie',exact:true}).click();
+      await page.locator('#name').fill('Ćwiczenie po edycji');
+      await page.locator('[data-form=exercise-edit] button[type=submit]').click();
+      await page.getByRole('heading',{name:'Ćwiczenie po edycji',exact:true}).waitFor();
       await view(page,'plans');await page.getByRole('link',{name:'Utwórz własny plan',exact:true}).click();await page.locator('#name').fill('Mój własny trening');await page.locator('[data-form=custom-plan] button').click();await page.locator('[data-form=custom-item]').waitFor();
       await fillItem(page,{exercise_id:'demo-ex-1',sets_min:3,sets_max:4,reps_min:8,reps_max:10,rest_seconds:90,rest_seconds_max:120,basis:'rm',percent_min:60,percent_max:70,notes:'Mój zapis techniki'});
       const plan=(await state(page)).plans.find(p=>p.kind==='custom'),planId=plan.id;
       assert.match(await page.locator('main').innerText(),/60–70 kg/);assert.match(await page.locator('main').innerText(),/Mój zapis techniki/);
       // User exercise: duplicates fail without changing the library or losing form data.
-      await view(page,'exercises');await page.getByRole('link',{name:'Dodaj własne ćwiczenie',exact:true}).click();await page.locator('#name').fill('Przysiad');await page.locator('#category').fill('Moje nogi');await page.locator('[data-form=exercise-create] button').click();await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('już w bazie'));assert.equal(await page.locator('#category').inputValue(),'Moje nogi');assert.equal((await state(page)).exercises.length,original.exercises.length);
+      await view(page,'exercises');assert.equal(await page.locator('#exercise-list>li').filter({hasText:'Ćwiczenie po edycji'}).count(),1);await page.getByRole('link',{name:'Dodaj własne ćwiczenie',exact:true}).click();await page.locator('#name').fill('Przysiad');await page.locator('#category').fill('Moje nogi');await page.locator('[data-form=exercise-create] button').click();await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('już w bazie'));assert.equal(await page.locator('#category').inputValue(),'Moje nogi');assert.equal((await state(page)).exercises.length,original.exercises.length+1);
       await page.locator('#name').fill('Moje wyciskanie hantli');await page.locator('#description').fill('Stabilny ruch.');await page.locator('#load_notation').fill('Łączny ciężar obu hantli w kg');await page.locator('#video_url').fill('https://youtu.be/AbCdEfGhI12?si=tracking');await page.locator('[data-form=exercise-create] button').click();await page.getByRole('heading',{name:'Moje wyciskanie hantli',exact:true}).waitFor();
       const newExercise=(await state(page)).exercises.at(-1);assert(newExercise.is_custom);assert.equal(newExercise.video_url,video);assert.equal(await page.locator('[data-video-link]').getAttribute('href'),video);
       await view(page,`plan/${planId}/add`);await fillItem(page,{exercise_id:newExercise.id,sets_min:2,reps_min:12,rest_seconds:0,basis:'body',percent_min:25,notes:'Ćwiczenie własne'});assert.match(await page.locator('main').innerText(),/20 kg/);
@@ -42,6 +56,14 @@ async function saveSet(page){await page.locator('#set-form button[type=submit]')
       await page.evaluate(()=>scrollTo(0,0));await page.screenshot({path:path.join(artifacts,`${mobile?'mobile':'desktop'}-custom-plan.png`),fullPage:true});await noOverflow(page);
       // A range error leaves all entered parameters on the screen.
       const firstItem=(await state(page)).plans.find(p=>p.id===planId).items[0].id;
+      await view(page,`plan/${planId}/item/${firstItem}`);
+      await page.getByRole('link',{name:'+ Dodaj nowe ćwiczenie do bazy',exact:true}).click();
+      await page.locator('#name').fill('Ćwiczenie z edycji planu');await create.click();
+      await page.locator('[data-form=custom-item]').waitFor();
+      assert.equal(await page.locator('#exercise_id').inputValue(),(await state(page)).exercises.at(-1).id);
+      assert.equal(await page.locator('#sets_min').inputValue(),'3');
+      // Reopen the original item so the remaining regression checks can use its original exercise.
+      await view(page,`plan/${planId}/item/${firstItem}`);
       await view(page,`plan/${planId}/item/${firstItem}`);await page.locator('#sets_min').fill('9');await page.locator('[data-form=custom-item] button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('#notice').dataset.error==='true');assert.equal(await page.locator('#notes').inputValue(),'Mój zapis techniki');assert.equal(await page.locator('#sets_min').inputValue(),'9');await page.locator('#sets_min').fill('3');await page.locator('[data-form=custom-item] button[type=submit]').click();await page.locator('[data-form=start-workout]').waitFor();
       await page.locator('[data-form=start-workout] button').click();await page.locator('#set-form').waitFor();const completedUrl=page.url();await context.setOffline(true);
       await page.locator('#weight').fill('62.5');await saveSet(page);await page.locator('[data-action=next]').click();await page.getByRole('heading',{name:newExercise.name,exact:true}).waitFor();assert.equal(await page.locator('#weight').inputValue(),'20');assert.equal(await page.locator('[data-video-link]').getAttribute('href'),video);assert.equal(await page.locator('[data-video-link]').getAttribute('target'),'_blank');assert.match(await page.locator('[data-video-link]').getAttribute('rel'),/noopener/);await saveSet(page);
@@ -49,6 +71,15 @@ async function saveSet(page){await page.locator('#set-form button[type=submit]')
       const finished=(await state(page)).workouts[0];assert.equal(finished.exercises.length,3);assert.equal(finished.exercises[0].snapshot.notes,'Mój zapis techniki');
       await view(page,`plan/${planId}/item/${firstItem}`);await page.locator('#notes').fill('Nowe uwagi dla kolejnej sesji');await page.locator('[data-form=custom-item] button[type=submit]').click();await page.locator('[data-form=start-workout]').waitFor();assert.equal((await state(page)).workouts[0].exercises[0].snapshot.notes,'Mój zapis techniki');
       await page.locator('[data-form=start-workout] button').click();await page.locator('#set-form').waitFor();const activeUrl=page.url();
+      await page.getByText('Dodaj ćwiczenie do treningu',{exact:true}).click();
+      await page.getByText('Utwórz własne ćwiczenie',{exact:true}).click();
+      const live=page.locator('[data-form=workout-create-exercise]');
+      await live.locator('[name=name]').fill('Ćwiczenie utworzone offline');
+      await live.locator('[name=new_when]').selectOption('now');
+      await live.locator('button[type=submit]').click();
+      await page.getByRole('heading',{name:'Ćwiczenie utworzone offline',exact:true}).waitFor();
+      await page.reload();await page.getByRole('heading',{name:'Ćwiczenie utworzone offline',exact:true}).waitFor();
+      await view(page,'exercises');assert.equal(await page.locator('#exercise-list>li').filter({hasText:'Ćwiczenie utworzone offline'}).count(),1);
       await view(page,'settings');const downloadReady=page.waitForEvent('download');await page.locator('[data-action=export-all]').click();const download=await downloadReady,backup=await fs.readFile(await download.path());assert(JSON.parse(backup).data.plans.some(p=>p.kind==='custom'));
       // Delete from Your plans: cancellation first, then deletion. History stays.
       await view(page,'plans');const remove=()=>page.locator('[data-action=delete-plan][data-id="'+planId+'"]');acceptDialogs=false;await remove().click();assert((await state(page)).plans.some(p=>p.id===planId));acceptDialogs=true;await remove().click();await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Plan usunięty'));

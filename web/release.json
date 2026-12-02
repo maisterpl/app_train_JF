@@ -1,6 +1,7 @@
 {
-  "version": "2026-12-01.7",
+  "version": "2026-12-02.1",
   "changes": [
+    "Naprawiono tworzenie własnych ćwiczeń z biblioteki i planu, dodano powrót do edytowanej pozycji i polski komunikat przy braku nazwy.",
     "Opis aktualizacji pokazuje zbiorcze zmiany od wersji zainstalowanej na tym urządzeniu, także po pominięciu kilku wydań.",
     "Zmiana fazy przy tworzeniu planu aktualizuje domyślną nazwę, zachowując nazwę wpisaną ręcznie.",
     "Zakładka Treningi ma czerwone wyróżnienie i napis Aktywny trening, gdy wybrany profil ma niezakończoną sesję.",

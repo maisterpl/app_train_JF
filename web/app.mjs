@@ -48,7 +48,7 @@ function photoView(ex) {
   const stockId=/^friel-ex-(?:[1-9]|10|11)$/.test(id)?id
     :id==='demo-ex-1'?'friel-ex-1'
     :id==='demo-ex-2'?'friel-ex-3'
-    :id==='pompki'||ex.name.trim().toLocaleLowerCase('pl')==='pompki'?'pompki':null;
+    :id==='pompki'||(typeof ex.name==='string'&&ex.name.trim().toLocaleLowerCase('pl')==='pompki')?'pompki':null;
   const src=ex.photo?D.exercisePhoto(ex.photo):stockId?`./exercise-${stockId}.jpg`:'';
   return src?`<details class="exercise-photo"><summary>Zdjęcie ćwiczenia</summary><img src="${esc(src)}" alt="Ilustracja lub zdjęcie ćwiczenia: ${esc(ex.name)}" loading="lazy"></details>`:'';
 }
@@ -141,10 +141,10 @@ function customPlanNewView() {
 }
 function customItemView(planId,itemId=null,exerciseId=null) {
   const plan=owns(D.byId(state.plans,planId));if(!D.isCustomPlan(plan)) throw Error('Wybierz własny plan.');
-  const item=itemId?D.byId(plan.items,itemId):null,p=item?.prescription||{},selected=item?.exercise_id||exerciseId||'';
+  const item=itemId?D.byId(plan.items,itemId):null,p=item?.prescription||{},selected=exerciseId||item?.exercise_id||'';
   if(selected)D.byId(state.exercises,selected);
   const exercises=state.exercises.filter(e=>!e.archived||e.id===item?.exercise_id).sort((a,b)=>a.name.localeCompare(b.name,'pl'));
-  return head(item?'Edytuj ćwiczenie':'Dodaj ćwiczenie',plan.name,`plan/${plan.id}`)+`<form class="card" data-form="custom-item">${hidden('plan_id',plan.id)}${hidden('item_id',item?.id||'')}${select('exercise_id','Ćwiczenie',[['','Wybierz z bazy ćwiczeń'],...exercises.map(e=>[e.id,e.name+(e.is_custom?' (własne)':'')])],selected)}<p>${link(`exercise/new/${plan.id}`,'+ Dodaj nowe ćwiczenie do bazy','')}</p><div class="form-grid">${field('sets_min','Proponowana liczba serii',p.sets_min??'','required min="1" step="1" placeholder="np. 3"','number')}${field('sets_max','Serie do (opcjonalny zakres)',p.sets_max??'','min="1" step="1"','number')}<div data-custom-mode="reps">${field('reps_min','Proponowana liczba powtórzeń',p.reps_min??'','required min="1" step="1" placeholder="np. 10"','number')}${field('reps_max','Powtórzenia do (opcjonalny zakres)',p.reps_max??'','min="1" step="1"','number')}</div><div data-custom-mode="time">${field('seconds','Proponowany czas ćwiczenia (s)',p.seconds??'','required min="1" step="1"','number')}</div>${field('rest_seconds','Odpoczynek (s)',p.rest_seconds??'','required min="0" step="1" placeholder="np. 90"','number')}${field('rest_seconds_max','Odpoczynek do (opcjonalny zakres, s)',p.rest_seconds_max??'','min="0" step="1"','number')}</div>${select('basis','Podstawa obciążenia',[['','Wybierz sposób obciążenia'],['rm','Procent 1RM'],['body','Procent masy ciała'],['fixed','Stały ciężar'],['none','Bez dodatkowego obciążenia']],p.basis||'')}<div data-custom-basis="percent"><div class="form-grid">${field('percent_min','Procent wybranej podstawy',p.percent_min??'','required inputmode="decimal" placeholder="np. 60"')}${field('percent_max','Procent do (opcjonalny zakres)',p.percent_max??'','inputmode="decimal"')}</div><p class="muted">Procent 1RM korzysta z rekordu danego ćwiczenia. Procent masy ciała wylicza ciężar w kg z pomiaru masy profilu. Dla ćwiczeń bez dodatkowego ciężaru wybierz osobną opcję.</p></div><div data-custom-basis="fixed">${field('fixed_weight','Stały ciężar (kg)',p.fixed_weight??'','required inputmode="decimal"')}</div>${field('tempo','Tempo (opcjonalnie)',p.tempo||'','maxlength="80"')}${textarea('notes','Uwagi do ćwiczenia',p.notes||'')}<div class="actions"><button type="submit">${item?'Zapisz parametry':'Dodaj do planu'}</button>${link(`plan/${plan.id}`,'Wróć do planu')}</div></form>`;
+  return head(item?'Edytuj ćwiczenie':'Dodaj ćwiczenie',plan.name,`plan/${plan.id}`)+`<form class="card" data-form="custom-item">${hidden('plan_id',plan.id)}${hidden('item_id',item?.id||'')}${select('exercise_id','Ćwiczenie',[['','Wybierz z bazy ćwiczeń'],...exercises.map(e=>[e.id,e.name+(e.is_custom?' (własne)':'')])],selected)}<p>${link(`exercise/new/${plan.id}${itemId?'/' + itemId:''}`,'+ Dodaj nowe ćwiczenie do bazy','')}</p><div class="form-grid">${field('sets_min','Proponowana liczba serii',p.sets_min??'','required min="1" step="1" placeholder="np. 3"','number')}${field('sets_max','Serie do (opcjonalny zakres)',p.sets_max??'','min="1" step="1"','number')}<div data-custom-mode="reps">${field('reps_min','Proponowana liczba powtórzeń',p.reps_min??'','required min="1" step="1" placeholder="np. 10"','number')}${field('reps_max','Powtórzenia do (opcjonalny zakres)',p.reps_max??'','min="1" step="1"','number')}</div><div data-custom-mode="time">${field('seconds','Proponowany czas ćwiczenia (s)',p.seconds??'','required min="1" step="1"','number')}</div>${field('rest_seconds','Odpoczynek (s)',p.rest_seconds??'','required min="0" step="1" placeholder="np. 90"','number')}${field('rest_seconds_max','Odpoczynek do (opcjonalny zakres, s)',p.rest_seconds_max??'','min="0" step="1"','number')}</div>${select('basis','Podstawa obciążenia',[['','Wybierz sposób obciążenia'],['rm','Procent 1RM'],['body','Procent masy ciała'],['fixed','Stały ciężar'],['none','Bez dodatkowego obciążenia']],p.basis||'')}<div data-custom-basis="percent"><div class="form-grid">${field('percent_min','Procent wybranej podstawy',p.percent_min??'','required inputmode="decimal" placeholder="np. 60"')}${field('percent_max','Procent do (opcjonalny zakres)',p.percent_max??'','inputmode="decimal"')}</div><p class="muted">Procent 1RM korzysta z rekordu danego ćwiczenia. Procent masy ciała wylicza ciężar w kg z pomiaru masy profilu. Dla ćwiczeń bez dodatkowego ciężaru wybierz osobną opcję.</p></div><div data-custom-basis="fixed">${field('fixed_weight','Stały ciężar (kg)',p.fixed_weight??'','required inputmode="decimal"')}</div>${field('tempo','Tempo (opcjonalnie)',p.tempo||'','maxlength="80"')}${textarea('notes','Uwagi do ćwiczenia',p.notes||'')}<div class="actions"><button type="submit">${item?'Zapisz parametry':'Dodaj do planu'}</button>${link(`plan/${plan.id}`,'Wróć do planu')}</div></form>`;
 }
 function syncCustomFields() {
   const form=$('[data-form=custom-item]');if(!form)return;
@@ -154,10 +154,17 @@ function syncCustomFields() {
     group.hidden=!visible;for(const input of group.querySelectorAll('input')) input.disabled=!visible;
   }
 }
-function exerciseNewView(planId=null,exerciseId=null) {
-  if(planId){const p=owns(D.byId(state.plans,planId));if(!D.isCustomPlan(p))throw Error('Dodaj ćwiczenie do własnego planu.');}
+function exerciseReturnPath(state,planId,itemId,newId) {
+  const plan=D.byId(state.plans,planId);
+  if(plan.profile_id!==state.activeProfileId)throw Error('Zmień aktywny profil, aby otworzyć te dane.');
+  if(itemId)D.byId(plan.items,itemId);
+  const path=itemId?`plan/${plan.id}/item/${itemId}`:`plan/${plan.id}/add`;
+  return newId&&D.isCustomPlan(plan)?`${path}/${newId}`:path;
+}
+function exerciseNewView(planId=null,exerciseId=null,itemId=null) {
+  const back=exerciseId?`exercise/${exerciseId}`:planId?exerciseReturnPath(state,planId,itemId):'exercises';
   const ex=exerciseId?D.byId(state.exercises,exerciseId):{},locked=exerciseId&&D.exerciseStructureLocked(state,exerciseId);
-  return head(exerciseId?'Edytuj ćwiczenie':'Nowe ćwiczenie','Zmiany ćwiczenia są wspólne dla profili na tym urządzeniu.',exerciseId?`exercise/${ex.id}`:planId?`plan/${planId}/add`:'exercises')+`<form class="card" data-form="${exerciseId?'exercise-edit':'exercise-create'}">${hidden('return_plan',planId||'')}${hidden('exercise_id',ex.id||'')}${field('name','Nazwa ćwiczenia',ex.name||'','required maxlength="160"')}${field('category','Kategoria / grupa mięśniowa',ex.category||'','maxlength="100"')}<fieldset class="exercise-structure" ${locked?'disabled':''}>${select('mode','Sposób rejestrowania',[['reps','Powtórzenia'],['time','Czas w sekundach']],ex.mode||'reps')}${textarea('load_notation','Sposób zapisu obciążenia',ex.load_notation??'Łączny dodatkowy ciężar w kg',20000)}</fieldset>${locked?'<p class="muted">Tryb i zapis ciężaru są zablokowane dla ćwiczeń standardowych lub użytych w planach, pomiarach i treningach. Zachowuje to zgodność wyników. Nazwę, opis, kategorię i film możesz edytować.</p>':''}${textarea('description','Opis wykonania i uwagi techniczne',ex.description||'',20000)}${field('video_url','Link do filmu YouTube (opcjonalnie)',ex.video_url||'','maxlength="2048" placeholder="https://youtu.be/…"','url')}<p class="muted">Film jest Twoją pomocą techniczną, nie zaleceniem Joe Friela. Otwiera się na YouTube i wymaga internetu.</p>${photoView(ex)}<label for="photo-file">Zdjęcie ćwiczenia (opcjonalnie)</label><input id="photo-file" name="photo_file" type="file" accept="image/jpeg,image/png,image/webp"><p class="muted">JPEG, PNG lub WebP do 20 MB. Zdjęcie zmniejszamy i zapisujemy na urządzeniu; działa offline i jest objęte kopią JSON.</p>${ex.photo?'<label><input type="checkbox" name="remove_photo"> Usuń obecne zdjęcie (wybranie nowego zastąpi stare)</label>':''}${exerciseId?'':'<p class="muted">Dodanie ćwiczenia nie dodaje go automatycznie do żadnego istniejącego planu ani fazy.</p>'}<button type="submit">${exerciseId?'Zapisz zmiany':'Zapisz ćwiczenie'}</button></form>`;
+  return head(exerciseId?'Edytuj ćwiczenie':'Nowe ćwiczenie','Zmiany ćwiczenia są wspólne dla profili na tym urządzeniu.',back)+`<form class="card" data-form="${exerciseId?'exercise-edit':'exercise-create'}">${hidden('return_plan',planId||'')}${hidden('return_item',itemId||'')}${hidden('exercise_id',ex.id||'')}${field('name','Nazwa ćwiczenia',ex.name||'','required maxlength="160"')}${field('category','Kategoria / grupa mięśniowa',ex.category||'','maxlength="100"')}<fieldset class="exercise-structure" ${locked?'disabled':''}>${select('mode','Sposób rejestrowania',[['reps','Powtórzenia'],['time','Czas w sekundach']],ex.mode||'reps')}${textarea('load_notation','Sposób zapisu obciążenia',ex.load_notation?.trim()||D.DEFAULT_EXERCISE_LOAD,20000)}</fieldset>${locked?'<p class="muted">Tryb i zapis ciężaru są zablokowane dla ćwiczeń standardowych lub użytych w planach, pomiarach i treningach. Zachowuje to zgodność wyników. Nazwę, opis, kategorię i film możesz edytować.</p>':''}${textarea('description','Opis wykonania i uwagi techniczne',ex.description||'',20000)}${field('video_url','Link do filmu YouTube (opcjonalnie)',ex.video_url||'','maxlength="2048" placeholder="https://youtu.be/…"','url')}<p class="muted">Film jest Twoją pomocą techniczną, nie zaleceniem Joe Friela. Otwiera się na YouTube i wymaga internetu.</p>${exerciseId?photoView(ex):''}<label for="photo-file">Zdjęcie ćwiczenia (opcjonalnie)</label><input id="photo-file" name="photo_file" type="file" accept="image/jpeg,image/png,image/webp"><p class="muted">JPEG, PNG lub WebP do 20 MB. Zdjęcie zmniejszamy i zapisujemy na urządzeniu; działa offline i jest objęte kopią JSON.</p>${ex.photo?'<label><input type="checkbox" name="remove_photo"> Usuń obecne zdjęcie (wybranie nowego zastąpi stare)</label>':''}${exerciseId?'':'<p class="muted">Dodanie ćwiczenia nie dodaje go automatycznie do żadnego istniejącego planu ani fazy.</p>'}<button type="submit">${exerciseId?'Zapisz zmiany':'Zapisz ćwiczenie'}</button></form>`;
 }
 function prescriptionSummary(p) {
   return `<div class="prescription"><div><small>Serie</small><strong>${p.series_load_mode==='endpoints'?p.chosen_sets||'2 lub 3':range(p.sets_min,p.sets_max)}</strong></div><div><small>${p.seconds!=null?'Czas':'Powtórzenia'}</small><strong>${p.seconds!=null?n(p.seconds)+' s':esc(p.reps_original||range(p.reps_min,p.reps_max))}</strong></div><div><small>Odpoczynek</small><strong>${range(p.rest_seconds,p.rest_seconds_max)} s</strong></div></div><p><strong>Tempo:</strong> ${esc(p.tempo||'Brak danych')}</p>`;
@@ -172,13 +179,13 @@ function planView(id) {
 function planAddView(id) {
   if(D.isCustomPlan(owns(D.byId(state.plans,id))))return customItemView(id,null,route()[3]);
   const p=owns(D.byId(state.plans,id)),slots=state.slots.filter(r=>r.phase_id===p.phase_id&&!p.items.some(i=>i.slot_id===r.id)).sort((a,b)=>a.position-b.position);
-  return head('Dodaj ćwiczenia',phaseFor(p).name,`plan/${p.id}`)+`<form class="card" data-form="plan-add">${hidden('plan_id',p.id)}<p>Zaznacz pozycje, które chcesz wykonywać. Kolejność zmienisz po zapisaniu.</p>${slots.map(slot=>`<section class="phase-option"><div class="check-row"><input type="checkbox" id="slot-${esc(slot.id)}" name="slot" value="${esc(slot.id)}" ${p.items.length?'':'checked'}><label for="slot-${esc(slot.id)}">${esc(slot.title)}</label></div>${select(`exercise-${slot.id}`,'Wariant ćwiczenia',slot.allowed_exercise_ids.map(e=>[e,exName(e)]),slot.default_exercise_id)}${prescriptionSummary(slot.prescription)}${slot.prescription.series_load_mode==='endpoints'?select(`sets-${slot.id}`,'Liczba serii US',[['','Wybierz'],['2','2 serie: 60% / 80%'],['3','3 serie: 60% / własny ciężar / 80%']],''):''}<details><summary>Uwagi</summary><p>${esc(slot.prescription.notes||'Brak danych')}</p></details></section>`).join('')||'<p>Wszystkie pozycje fazy są już w planie.</p>'}<div class="actions">${slots.length?'<button type="submit">Dodaj wybrane ćwiczenia</button>':''}${link(`plan/${p.id}`,'Wróć do planu')}</div></form>`;
+  return head('Dodaj ćwiczenia',phaseFor(p).name,`plan/${p.id}`)+`<form class="card" data-form="plan-add">${hidden('plan_id',p.id)}<p>${link(`exercise/new/${p.id}`,'+ Dodaj nowe ćwiczenie do bazy','')}</p><p>Zaznacz pozycje, które chcesz wykonywać. Kolejność zmienisz po zapisaniu.</p>${slots.map(slot=>`<section class="phase-option"><div class="check-row"><input type="checkbox" id="slot-${esc(slot.id)}" name="slot" value="${esc(slot.id)}" ${p.items.length?'':'checked'}><label for="slot-${esc(slot.id)}">${esc(slot.title)}</label></div>${select(`exercise-${slot.id}`,'Wariant ćwiczenia',slot.allowed_exercise_ids.map(e=>[e,exName(e)]),slot.default_exercise_id)}${prescriptionSummary(slot.prescription)}${slot.prescription.series_load_mode==='endpoints'?select(`sets-${slot.id}`,'Liczba serii US',[['','Wybierz'],['2','2 serie: 60% / 80%'],['3','3 serie: 60% / własny ciężar / 80%']],''):''}<details><summary>Uwagi</summary><p>${esc(slot.prescription.notes||'Brak danych')}</p></details></section>`).join('')||'<p>Wszystkie pozycje fazy są już w planie.</p>'}<div class="actions">${slots.length?'<button type="submit">Dodaj wybrane ćwiczenia</button>':''}${link(`plan/${p.id}`,'Wróć do planu')}</div></form>`;
 }
 function itemEditView(planId,itemId) {
-  if(D.isCustomPlan(owns(D.byId(state.plans,planId))))return customItemView(planId,itemId);
+  if(D.isCustomPlan(owns(D.byId(state.plans,planId))))return customItemView(planId,itemId,route()[4]);
   const plan=owns(D.byId(state.plans,planId)),item=D.byId(plan.items,itemId),p=item.prescription,slot=item.slot_id?D.byId(state.slots,item.slot_id):null;
   const nums=[['sets_min','Serie od'],['sets_max','Serie do'],['reps_min','Powtórzenia od'],['reps_max','Powtórzenia do'],['seconds','Czas ćwiczenia (s)'],['rest_seconds','Odpoczynek od (s)'],['rest_seconds_max','Odpoczynek do (s)']];
-  return head('Parametry ćwiczenia',exName(item.exercise_id),`plan/${plan.id}`)+`<form class="card" data-form="item-edit">${hidden('plan_id',plan.id)}${hidden('item_id',item.id)}<p class="info">Zmieniasz parametry tego planu. Zalecenia źródłowe fazy i zapisane sesje zachowują swoje wartości.</p>${select('exercise_id','Ćwiczenie',(slot?.allowed_exercise_ids||[item.exercise_id]).map(id=>[id,exName(id)]),item.exercise_id)}<div class="form-grid">${nums.map(([k,l])=>field(k,l,p[k]??'','min="'+(k.startsWith('rest')?0:1)+'" step="1"','number')).join('')}${select('basis','Podstawa obliczeń',[['','Brak danych'],['rm','Procent 1RM'],['body','Procent masy ciała'],['fixed','Stały ciężar'],['none','Bez dodatkowego obciążenia']],p.basis)}${field('percent_min','Procent od',p.percent_min??'','inputmode="decimal"')}${field('percent_max','Procent do',p.percent_max??'','inputmode="decimal"')}${field('fixed_weight','Stały ciężar (kg)',p.fixed_weight??'','inputmode="decimal"')}${field('tempo','Tempo',p.tempo||'','maxlength="80"')}</div>${select('series_load_mode','Sposób obciążania serii',[['uniform','Wspólne zalecenie'],['endpoints','US: pierwsza 60%, ostatnia 80% 1RM']],p.series_load_mode||'uniform')}${select('chosen_sets','Liczba serii US',[['','Nie dotyczy / brak wyboru'],['2','2'],['3','3']],p.chosen_sets||'')}${field('middle_weight','US: własny ciężar środkowej serii (kg)',p.middle_weight??'','inputmode="decimal"')}${textarea('notes','Uwagi',p.notes||'')}<div class="actions"><button type="submit">Zapisz własne parametry</button>${button('reset-item','Przywróć zalecenia fazy',`data-plan="${plan.id}" data-id="${item.id}" ${slot?'':'disabled'}`)}</div></form>`;
+  return head('Parametry ćwiczenia',exName(item.exercise_id),`plan/${plan.id}`)+`<form class="card" data-form="item-edit">${hidden('plan_id',plan.id)}${hidden('item_id',item.id)}<p>${link(`exercise/new/${plan.id}/${item.id}`,'+ Dodaj nowe ćwiczenie do bazy','')}</p><p class="info">Zmieniasz parametry tego planu. Zalecenia źródłowe fazy i zapisane sesje zachowują swoje wartości.</p>${select('exercise_id','Ćwiczenie',(slot?.allowed_exercise_ids||[item.exercise_id]).map(id=>[id,exName(id)]),item.exercise_id)}<div class="form-grid">${nums.map(([k,l])=>field(k,l,p[k]??'','min="'+(k.startsWith('rest')?0:1)+'" step="1"','number')).join('')}${select('basis','Podstawa obliczeń',[['','Brak danych'],['rm','Procent 1RM'],['body','Procent masy ciała'],['fixed','Stały ciężar'],['none','Bez dodatkowego obciążenia']],p.basis)}${field('percent_min','Procent od',p.percent_min??'','inputmode="decimal"')}${field('percent_max','Procent do',p.percent_max??'','inputmode="decimal"')}${field('fixed_weight','Stały ciężar (kg)',p.fixed_weight??'','inputmode="decimal"')}${field('tempo','Tempo',p.tempo||'','maxlength="80"')}</div>${select('series_load_mode','Sposób obciążania serii',[['uniform','Wspólne zalecenie'],['endpoints','US: pierwsza 60%, ostatnia 80% 1RM']],p.series_load_mode||'uniform')}${select('chosen_sets','Liczba serii US',[['','Nie dotyczy / brak wyboru'],['2','2'],['3','3']],p.chosen_sets||'')}${field('middle_weight','US: własny ciężar środkowej serii (kg)',p.middle_weight??'','inputmode="decimal"')}${textarea('notes','Uwagi',p.notes||'')}<div class="actions"><button type="submit">Zapisz własne parametry</button>${button('reset-item','Przywróć zalecenia fazy',`data-plan="${plan.id}" data-id="${item.id}" ${slot?'':'disabled'}`)}</div></form>`;
 }
 function historyView() {
   const rows=state.workouts.filter(w=>w.profile_id===profile().id).sort((a,b)=>b.training_date.localeCompare(a.training_date)||b.started_at.localeCompare(a.started_at));
@@ -205,10 +212,10 @@ function workoutExercisePicker(w,e) {
         ${field('name','Nazwa ćwiczenia','','required maxlength="160"')}
         ${select('mode','Sposób rejestrowania',[['reps','Powtórzenia'],['time','Czas w sekundach']],'reps')}
         ${select('load_notation','Sposób zapisu obciążenia',[
-          ['Łączny dodatkowy ciężar w kg','Łączny ciężar (np. 2 × 10 kg → wpisz 20 kg)'],
+          [D.DEFAULT_EXERCISE_LOAD,'Łączny ciężar (np. 2 × 10 kg → wpisz 20 kg)'],
           ['Ciężar jednego hantla w kg','Ciężar jednego hantla (np. 2 × 10 kg → wpisz 10 kg)'],
           ['Tylko masa ciała','Tylko masa ciała (wpisz 0 kg)'],
-        ],'Łączny dodatkowy ciężar w kg',`
+        ],D.DEFAULT_EXERCISE_LOAD,`
           <details><summary aria-label="Co oznacza sposób zapisu obciążenia?" aria-describedby="load-notation-help">?</summary></details>
           <span id="load-notation-help" class="field-help-text">Wybierz, co będziesz wpisywać w polu „Ciężar (kg)” przy każdej serii: sumę dodatkowego ciężaru, ciężar jednego hantla albo 0 kg przy ćwiczeniu z samą masą ciała.</span>
         `)}
@@ -304,7 +311,7 @@ async function render() {
     else if(screen==='interval-export') app.innerHTML=intervalExportView(r[1]);
     else if(screen==='workout') app.innerHTML=workoutView(r[1]);
     else if(screen==='exercises') app.innerHTML=exercisesView();
-    else if(screen==='exercise') app.innerHTML=r[1]==='new'?exerciseNewView(r[2]):r[2]==='edit'?exerciseNewView(null,r[1]):exerciseView(r[1]);
+    else if(screen==='exercise') app.innerHTML=r[1]==='new'?exerciseNewView(r[2],null,r[3]):r[2]==='edit'?exerciseNewView(null,r[1]):exerciseView(r[1]);
     else if(screen==='installation') app.innerHTML=installationView();
     else if(screen==='settings') {app.innerHTML=settingsView();preparedImport=null;storageInfo(token);if(installPrompt)$('[data-action=install]').hidden=false;}
     else app.innerHTML=head('Nie znaleziono strony')+link('start','Wróć na start');
@@ -438,15 +445,14 @@ document.addEventListener('submit',async event=>{
       owns(D.byId(state.plans,values.plan_id));
       await commit(s=>values.item_id?D.updateItem(s,values.plan_id,values.item_id,values):D.addCustomPlanItem(s,values.plan_id,values));go(`plan/${values.plan_id}`);
     }
-    else if(kind==='exercise-create') {
-      if(values.return_plan)owns(D.byId(state.plans,values.return_plan));
+    else if(kind==='exercise-create'||kind==='exercise-edit') {
       await preparePhoto(form,values);
-      const exercise=await commit(s=>D.addExercise(s,values));
-      go(values.return_plan?`plan/${values.return_plan}/add/${exercise.id}`:`exercise/${exercise.id}`);notice('Ćwiczenie dodane do lokalnej bazy.');
-    }
-    else if(kind==='exercise-edit') {
-      await preparePhoto(form,values);
-      await commit(s=>D.updateExercise(s,values.exercise_id,values));go(`exercise/${values.exercise_id}`);notice('Zmiany ćwiczenia zapisane. Parametry planów i zapisane sesje pozostają zachowane.');
+      const creating=kind==='exercise-create';
+      const destination=await commit(s=>{
+        const exercise=creating?D.addExercise(s,values):D.updateExercise(s,values.exercise_id,values);
+        return creating&&values.return_plan?exerciseReturnPath(s,values.return_plan,values.return_item,exercise.id):`exercise/${exercise.id}`;
+      });
+      go(destination);
     }
     else if(kind==='plan-rename') {await commit(s=>D.byId(s.plans,values.plan_id).name=D.text(values.name,'Nazwa planu',160,true));render();notice('Nazwa zapisana.');}
     else if(kind==='plan-add') {
@@ -574,7 +580,12 @@ document.addEventListener('click',async event=>{
   } catch(error){notice(error.message,true);}
   finally{saving=false;if(el.isConnected)el.disabled=false;}
 });
+const exerciseNameInput='[data-form="exercise-create"] [name="name"],[data-form="exercise-edit"] [name="name"],[data-form="workout-create-exercise"] [name="name"]';
+document.addEventListener('invalid',event=>{
+  if(event.target.matches(exerciseNameInput)&&event.target.validity.valueMissing)event.target.setCustomValidity('Podaj nazwę ćwiczenia.');
+},true);
 document.addEventListener('input',event=>{
+  if(event.target.matches(exerciseNameInput))event.target.setCustomValidity('');
   if(event.target.matches('[data-form=plan-create] [name=name]'))event.target.form.dataset.nameEdited='true';
   if(event.target.closest('[data-form=ai-preview]')) {
     preparedPhase=null;

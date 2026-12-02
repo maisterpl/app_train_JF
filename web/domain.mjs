@@ -159,13 +159,18 @@ export function deleteWorkout(s,id) {
   s.workouts=s.workouts.filter(row=>row.id!==id);
   for(const e of s.calendar||[])if(e.workout_id===id)e.workout_id=null;
 }
+export const DEFAULT_EXERCISE_LOAD='Łączny dodatkowy ciężar w kg';
+const storedExerciseLoad=ex=>text(ex?.load_notation??'','Sposób zapisu ciężaru',20000)||DEFAULT_EXERCISE_LOAD;
+
 function exerciseFields(s,values,existing=null) {
-  const name=text(values.name??existing?.name,'Nazwa ćwiczenia',160,true);
+  const rawName=values.name===undefined?existing?.name:values.name;
+  if(rawName==null||(typeof rawName==='string'&&!rawName.trim()))throw Error('Podaj nazwę ćwiczenia.');
+  const name=text(rawName,'Nazwa ćwiczenia',160,true);
   const key=value=>value.normalize('NFKC').replace(/\s+/g,' ').toLocaleLowerCase('pl');
   if(s.exercises.some(e=>e.id!==existing?.id&&!e.archived&&key(e.name)===key(name))&&(!existing?.archived||key(name)!==key(existing.name))) throw Error('Ćwiczenie o tej nazwie jest już w bazie. Wybierz je z listy lub podaj inną nazwę.');
-  const mode=values.mode??existing?.mode;
+  const mode=values.mode??existing?.mode??'reps';
   if(!['reps','time'].includes(mode)) throw Error('Wybierz sposób rejestrowania: powtórzenia albo czas.');
-  return {muscles:clone(M.assignments(values.muscles??existing?.muscles)),muscle_options:clone(M.options(values.muscle_options??existing?.muscle_options)),name,mode,category:text(values.category??existing?.category??'','Kategoria',100),description:text(values.description??existing?.description??'','Opis i technika',20000),load_notation:text(values.load_notation??existing?.load_notation??'','Sposób zapisu ciężaru',20000,true),photo:exercisePhoto(values.photo??existing?.photo??''),video_url:youtubeURL(values.video_url??existing?.video_url??'')};
+  return {muscles:clone(M.assignments(values.muscles??existing?.muscles)),muscle_options:clone(M.options(values.muscle_options??existing?.muscle_options)),name,mode,category:text(values.category??existing?.category??'','Kategoria',100),description:text(values.description??existing?.description??'','Opis i technika',20000),load_notation:text(values.load_notation??storedExerciseLoad(existing),'Sposób zapisu ciężaru',20000,true),photo:exercisePhoto(values.photo??existing?.photo??''),video_url:youtubeURL(values.video_url??existing?.video_url??'')};
 }
 export function addExercise(s,values) {
   const ex={id:uid(),...exerciseFields(s,values),is_custom:true};
@@ -173,7 +178,7 @@ export function addExercise(s,values) {
 }
 export function updateExercise(s,exerciseId,values) {
   const ex=byId(s.exercises,exerciseId),fields=exerciseFields(s,values,ex);
-  if(exerciseStructureLocked(s,exerciseId)&&(fields.mode!==ex.mode||fields.load_notation!==text(ex.load_notation,'Sposób zapisu ciężaru',20000)))throw Error('Nie można zmienić trybu ani sposobu zapisu ciężaru ćwiczenia standardowego lub użytego w planie, pomiarach albo treningach. Opis i film można edytować.');
+  if(exerciseStructureLocked(s,exerciseId)&&(fields.mode!==ex.mode||fields.load_notation!==storedExerciseLoad(ex)))throw Error('Nie można zmienić trybu ani sposobu zapisu ciężaru ćwiczenia standardowego lub użytego w planie, pomiarach albo treningach. Opis i film można edytować.');
   Object.assign(ex,fields);return ex;
 }
 export function deleteExercise(s,exerciseId) {

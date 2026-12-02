@@ -119,6 +119,15 @@
       "version": "2026-12-01.7",
       "changes": [
         "Opis aktualizacji pokazuje zbiorcze zmiany od wersji zainstalowanej na tym urządzeniu, także po pominięciu kilku wydań."
+      ],
+      "builds": [
+        "b54258335d3d562a"
+      ]
+    },
+    {
+      "version": "2026-12-02.1",
+      "changes": [
+        "Naprawiono tworzenie własnych ćwiczeń z biblioteki i planu, dodano powrót do edytowanej pozycji i polski komunikat przy braku nazwy."
       ]
     }
   ]
