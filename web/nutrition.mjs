@@ -120,6 +120,15 @@ function validateSnapshot(snapshot){
   if(snapshot.base_unit==='recipe'){
     positive(snapshot.servings,'Liczba porcji');
     quantity(snapshot.prepared_weight_g,'Masa dania',{optional:true,min:0.000001});
+    const ingredients=snapshot.ingredients_per_serving;
+    if(ingredients!=null){
+      if(!Array.isArray(ingredients)||ingredients.length>100)throw Error('Niepoprawna lista składników na porcję.');
+      for(const item of ingredients){
+        text(item?.name,'Nazwa składnika',200,true);
+        text(item.unit,'Jednostka składnika',20,true);
+        quantity(item.amount,'Ilość na porcję',{max:Number.MAX_VALUE});
+      }
+    }
   } else if(!['g','ml'].includes(snapshot.base_unit)&&!(snapshot.needs_product&&Object.hasOwn(portions,snapshot.base_unit)))throw Error('Niepoprawna jednostka bazowa.');
 }
 
@@ -324,7 +333,14 @@ export function saveRecipe(state,input,ingredients,id){
     ingredients:clone(ingredients),servings,prepared_weight_g,total,per_serving:scale(total,1/servings),per_100g:prepared_weight_g?scale(total,100/prepared_weight_g):null,template:Boolean(input.template)},id);
 }
 export function recipeSnapshot(recipe){
-  return {name:recipe.name,base_unit:'recipe',prepared_weight_g:recipe.prepared_weight_g,servings:recipe.servings,values:clone(recipe.total),default_amount:1,instructions:recipe.instructions??''};
+  return {name:recipe.name,base_unit:'recipe',prepared_weight_g:recipe.prepared_weight_g,servings:recipe.servings,values:clone(recipe.total),default_amount:1,instructions:recipe.instructions??'',ingredients_per_serving:recipeIngredientsPerServing(recipe)};
+}
+export function resolveReadyRecipe(state,catalog,recipe){
+  const ingredients=recipe.ingredients.map(item=>ingredientFromProduct(sourceProduct(state,catalog,item.product_id),item.amount,item.unit));
+  return {...recipe,ingredients,total:sum(ingredients.map(item=>item.values))};
+}
+export function recipeIngredientsPerServing(recipe){
+  return recipe.ingredients.map(({name,amount,unit})=>({name,amount:amount/recipe.servings,unit}));
 }
 export function shoppingList(selections){
   if(!selections.length)throw Error('Wybierz co najmniej jedno danie.');

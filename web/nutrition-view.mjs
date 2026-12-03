@@ -1,5 +1,5 @@
 import * as N from './nutrition.mjs';
-import {date,today,formatNumber} from './domain.mjs';
+import {byId,date,today,formatNumber} from './domain.mjs';
 import {shift,period} from './calendar.mjs';
 import {promptFields,ingredientMatcher,MAX_MENU_BYTES} from './nutrition-ai.mjs';
 
@@ -8,6 +8,10 @@ export const core=N.nutrients.slice(0,4);
 const dayPath=(day,section='journal',extra='')=>`nutrition/${day}/${section}${extra}`;
 export const display=value=>value==null?'—':formatNumber(Math.round(value*10)/10);
 export const summary=values=>core.map(key=>`${N.nutrientLabels[key]}: ${display(values[key])} ${key==='kcal'?'kcal':'g'}`).join(' · ');
+function preparation(ingredients,instructions,esc){
+  return `${Array.isArray(ingredients)&&ingredients.length?`<p><strong>Składniki na jedną porcję</strong></p><ul>${ingredients.map(item=>`<li>${esc(item.name)} · ${formatNumber(item.amount)} ${esc(item.unit)}</li>`).join('')}</ul>`:''}
+  ${instructions?`<p>${esc(instructions)}</p>`:''}`;
+}
 const tableOptions=values=>Object.entries(values);
 
 export function nutritionView(state,route,catalog,helpers,readyRecipes=[]){
@@ -18,7 +22,7 @@ export function nutritionView(state,route,catalog,helpers,readyRecipes=[]){
   const day=route[1]||today();date(day);
   const section=Object.hasOwn(sections,route[2])?route[2]:'journal';
   const content=section==='products'||section==='favorites'?productsView(state,day,section,route,catalog,helpers)
-    :section==='journal'?journalView(state,day,route,catalog,helpers)
+    :section==='journal'?journalView(state,day,route,catalog,helpers,readyRecipes)
     :section==='recipes'?recipesView(state,day,route,catalog,helpers,readyRecipes)
     :section==='goals'?goalsView(state,day,helpers)
     :section==='stats'?statisticsView(state,day,route,helpers)
@@ -28,6 +32,11 @@ export function nutritionView(state,route,catalog,helpers,readyRecipes=[]){
 
 const pathPart=value=>encodeURIComponent(value);
 const part=value=>value?decodeURIComponent(value):'';
+const readyFilters=[['','Wszystkie'],['redukcja','Lżejsze dania'],['sportowe','Dania sportowe']];
+export function readyRecipePath(day,tag='',query='',meal=''){
+  const filter=readyFilters.some(([key])=>key===tag)?tag:'';
+  return dayPath(day,'recipes',`/catalog/${filter||'-'}/${pathPart(query||' ')}${meal?'/'+pathPart(meal):''}`);
+}
 const productLetters=[...'AĄBCĆDEĘFGHIJKLŁMNŃOÓPQRSŚTUVWXYZŹŻ'];
 export function productListPath(day,section,query='',order='name',page=1,letter='',category=''){
   const initial=productLetters.includes(letter)?pathPart(letter):'';
@@ -124,10 +133,19 @@ export function onlineResults(records,day,query,h,local=false){
 function actionForm(h,action,fields,label){
   return `<form data-form="nutrition-${action}">${Object.entries(fields).map(([k,v])=>h.hidden(k,v)).join('')}<button class="secondary">${h.esc(label)}</button></form>`;
 }
-function journalView(state,day,route,catalog,h){
+function journalView(state,day,route,catalog,h,readyRecipes){
   const {esc,field,hidden,select,textarea,link}=h;
   const options=tableOptions(N.mealOptions(state)), meal=part(route[4])||'breakfast';
   const dayRows=N.dayEntries(state,day), totals=N.intake(dayRows);
+  const recipesById=new Map(N.rows(state,'recipes').map(recipe=>[recipe.id,recipe]));
+  const entryPreparation=row=>{
+    const snapshot=row.snapshot;
+    const recipe=snapshot.base_unit==='recipe'&&!snapshot.ingredients_per_serving?.length?recipesById.get(row.source_id):null;
+    const ingredients=recipe?N.recipeIngredientsPerServing(recipe):snapshot.ingredients_per_serving;
+    const instructions=snapshot.instructions;
+    if(!instructions&&!ingredients?.length)return '';
+    return `<details><summary>Przygotowanie</summary>${recipe?'<p><small>Ilości pochodzą z aktualnego przepisu.</small></p>':''}${preparation(ingredients,instructions,esc)}</details>`;
+  };
   const navigation=`<section class="card"><h2>Dziennik żywieniowy · ${day}</h2><p>Profil: <strong>${esc(state.profiles.find(p=>p.id===state.activeProfileId)?.name)}</strong></p><div class="actions">
     ${link(dayPath(shift(day,-1)),'← Poprzedni dzień')}${link(dayPath(today()),'Dzisiaj')}${link(dayPath(shift(day,1)),'Następny dzień →')}${link(`calendar/${day}`,'Kalendarz')}</div>
     <form data-form="nutrition-date">${field('date','Wybierz dzień',day,'required','date')}<button>Przejdź do dnia</button></form></section>`;
@@ -138,14 +156,15 @@ function journalView(state,day,route,catalog,h){
       ${products.map((p,i)=>`<div class="row"><div><strong>${esc(p.name)}</strong><small> · ${esc(p.category)}</small></div><div>${hidden('product_'+i,p.id)}${field('amount_'+i,`${p.name} (${p.base_unit})`,'','inputmode="decimal"')}${link(dayPath(day,'journal','/add/'+pathPart(p.id)+'/'+pathPart(meal)),'Dodaj pojedynczo')}</div></div>`).join('')||'<p>Brak wyników.</p>'}
       ${products.length?'<button>Dodaj wybrane produkty</button>':''}</form></section>`;
   }
-  if(['add','edit','recipe'].includes(route[3])){
+  if(['add','edit','recipe','ready-recipe'].includes(route[3])){
     const prior=route[3]==='edit'?N.owned(state,'entries',part(route[4])):null;
-    const recipe=route[3]==='recipe',source=prior?null:recipe?N.owned(state,'recipes',part(route[4])):N.sourceProduct(state,catalog,part(route[4]));
+    const ready=route[3]==='ready-recipe',recipe=ready||route[3]==='recipe',id=part(route[4]);
+    const source=prior?null:ready?N.resolveReadyRecipe(state,catalog,byId(readyRecipes,id)):recipe?N.owned(state,'recipes',id):N.sourceProduct(state,catalog,id);
     const snapshot=prior?.snapshot??(recipe?N.recipeSnapshot(source):N.productSnapshot(source));
     if(snapshot.needs_product)return navigation+`<form class="card" data-form="nutrition-resolve"><h2>Dopasuj składnik</h2><p>${esc(snapshot.name)} · ${display(prior.amount)} ${esc(prior.unit)}</p>
       ${hidden('id',prior.id)}${field('product','Produkt z biblioteki',snapshot.name,'required list="nutrition-ingredients" data-nutrition-lookup autocomplete="off"')}
       <datalist id="nutrition-ingredients"></datalist><button>Zatwierdź dopasowanie</button> ${newIngredientLink(day,snapshot.name,esc)} ${link(dayPath(day),'Wróć do dziennika')}</form>`;
-    return navigation+entryForm(state,day,snapshot,prior,{source_id:source?.id??'',kind:recipe?'recipe':'product',meal_type:part(route[5])||'breakfast'},h);
+    return navigation+entryForm(state,day,snapshot,prior,{source_id:ready?'ready:'+source.id:source?.id??'',kind:recipe?'recipe':'product',meal_type:part(route[5])||'breakfast'},h);
   }
   return navigation+`<section class="card"><h2>Podsumowanie dnia</h2>${nutritionTotals(state,day,totals,h)}</section>`+
     options.map(([key,label])=>{
@@ -156,7 +175,7 @@ function journalView(state,day,route,catalog,h){
       ${entries.some(row=>row.status==='planned')?actionForm(h,'meal-consumed',{date:day,meal_type:key},'Zatwierdź cały posiłek'):''}</div>
       <ul class="list">${entries.map(row=>`<li class="row"><div><strong>${esc(row.snapshot.name)}</strong> · ${display(row.status==='partial'?row.consumed_amount:row.amount)} ${esc(row.unit)}
       <br><small>${N.statusNames[row.status]} ${esc(row.time)} · ${row.snapshot.needs_product?'Wymaga dopasowania produktu':summary(N.isConsumed(row)?row.values:row.planned_values??row.values)}</small><p>${esc(row.notes)}</p>
-      ${row.snapshot.instructions?`<details><summary>Przygotowanie</summary><p>${esc(row.snapshot.instructions)}</p></details>`:''}</div><div class="actions">
+      ${entryPreparation(row)}</div><div class="actions">
       ${link(dayPath(day,'journal','/edit/'+pathPart(row.id)),row.snapshot.needs_product?'Dopasuj produkt':'Edytuj / przenieś')}
       ${N.isConsumed(row)||row.snapshot.needs_product?'':actionForm(h,'entry-status',{id:row.id,status:'consumed'},'Zatwierdź spożycie')}
       ${row.status==='planned'?actionForm(h,'entry-status',{id:row.id,status:'skipped'},'Pomiń'):''}
@@ -215,15 +234,22 @@ function recipesView(state,day,route,catalog,h,readyRecipes){
       <section id="nutrition-shopping-result" class="card" aria-live="polite" hidden></section>`;
   }
   if(mode==='catalog'){
-    const filters=[['','Wszystkie'],['redukcja','Lżejsze dania'],['sportowe','Dania sportowe']];
-    const tag=filters.some(([key])=>key===route[4])?route[4]:'';
-    const results=readyRecipes.filter(recipe=>!tag||recipe.tags?.includes(tag));
+    const tag=readyFilters.some(([key])=>key===route[4])?route[4]:'';
+    const query=part(route[5]).trim(),meal=part(route[6]),tokens=N.searchKey(query).split(' ').filter(Boolean);
+    const results=readyRecipes.filter(recipe=>{
+      if(tag&&!recipe.tags?.includes(tag))return false;
+      const search=N.searchKey([recipe.name,recipe.category,...recipe.ingredients.map(item=>item.name)].join(' '));
+      return tokens.every(token=>search.includes(token));
+    });
     return `<section class="card"><h2>Gotowe dania</h2><p>Wybierz danie, aby poznać skład i sposób przygotowania. Po dodaniu do Moich przepisów możesz zmienić gramatury i liczbę porcji.</p>
-    <div class="actions">${filters.map(([key,label])=>link(dayPath(day,'recipes','/catalog'+(key?'/'+key:'')),label,key===tag?'button':'button secondary')).join('')}${link(dayPath(day,'recipes','/shopping'),'Lista zakupów')}${link(dayPath(day,'recipes'),'Wróć do moich przepisów')}</div>
+    <div class="actions">${readyFilters.map(([key,label])=>link(readyRecipePath(day,key,query,meal),label,key===tag?'button':'button secondary')).join('')}${link(dayPath(day,'recipes','/shopping'),'Lista zakupów')}${link(dayPath(day,'recipes',meal?'/meal/'+pathPart(meal):''),'Wróć do moich przepisów')}</div>
+    <form data-form="nutrition-ready-search">${hidden('tag',tag)}${hidden('meal',meal)}${field('query','Szukaj dania lub składnika',query,'','search')}<button>Szukaj</button>
+    ${query?link(readyRecipePath(day,tag,'',meal),'Wyczyść wyszukiwanie'):''}</form>
     <p>Liczba dań: ${results.length}</p><ul class="list">${results.map(recipe=>`<li><details><summary>${esc(recipe.name)} · ${recipe.preparation_minutes} min</summary>
     <p>${esc(recipe.category)} · Liczba porcji: ${recipe.servings}</p><p>Na porcję · ${summary(recipe.nutrition_per_serving)}</p>
-    <ul>${recipe.ingredients.map(item=>`<li>${esc(item.name)} · ${display(item.amount)} ${esc(item.unit)}</li>`).join('')}</ul>
-    <p>${esc(recipe.instructions)}</p>${actionForm(h,'recipe-copy-ready',{id:recipe.id},'Dodaj do moich przepisów')}</details></li>`).join('')}</ul></section>`;
+    ${preparation(N.recipeIngredientsPerServing(recipe),recipe.instructions,esc)}
+    <div class="actions">${link(dayPath(day,'journal','/ready-recipe/'+pathPart(recipe.id)+(meal?'/'+pathPart(meal):'')),'Do dziennika','button')}
+    ${actionForm(h,'recipe-copy-ready',{id:recipe.id},'Dodaj do moich przepisów')}</div></details></li>`).join('')||'<li>Brak pasujących dań.</li>'}</ul></section>`;
   }
   if(['new','edit','from'].includes(mode)){
     const recipe=mode==='edit'?N.owned(state,'recipes',part(route[4])):{};
@@ -248,11 +274,12 @@ function recipesView(state,day,route,catalog,h,readyRecipes){
     <p><button>Zapisz przepis</button> ${link(dayPath(day,'recipes'),'Wróć do przepisów')}</p></form>`;
   }
   const records=N.rows(state,'recipes').filter(r=>mode!=='favorite'||favoriteIds.has(r.id));
-  return `<section class="card"><h2>${mode==='favorite'?'Ulubione przepisy':'Moje przepisy'}</h2><div class="actions">${link(dayPath(day,'recipes','/new'),'Utwórz przepis','button')}${link(dayPath(day,'recipes','/catalog'),'Gotowe dania')}${link(dayPath(day,'recipes','/shopping'),'Lista zakupów')}${link(dayPath(day,'recipes','/favorite'),'Ulubione przepisy')}</div>
+  return `<section class="card"><h2>${mode==='favorite'?'Ulubione przepisy':'Moje przepisy'}</h2><div class="actions">${link(dayPath(day,'recipes','/new'),'Utwórz przepis','button')}${link(readyRecipePath(day,'','',mode==='meal'?selectedMeal:''),'Gotowe dania')}${link(dayPath(day,'recipes','/shopping'),'Lista zakupów')}${link(dayPath(day,'recipes','/favorite'),'Ulubione przepisy')}</div>
   <ul class="list">${records.map(r=>`<li><details><summary>${esc(r.name)}${r.template?' · szablon':''}</summary>
     <p>${esc([r.category,r.description].filter(Boolean).join(' · '))}</p><p>Całość · ${summary(r.total)}</p><p>Na porcję · ${summary(r.per_serving)}</p>
-    ${r.per_100g?`<p>Na 100 g · ${summary(r.per_100g)}</p>`:''}<ul>${r.ingredients.map(i=>`<li>${esc(i.name)} · ${display(i.amount)} ${esc(i.unit)}</li>`).join('')}</ul>
-    <p>${esc(r.instructions)}</p><p>${esc(r.notes)}</p><div class="actions">${link(dayPath(day,'journal','/recipe/'+pathPart(r.id)+'/'+pathPart(selectedMeal)),'Do dziennika')}
+    ${r.per_100g?`<p>Na 100 g · ${summary(r.per_100g)}</p>`:''}
+    ${r.servings!==1?`<p><strong>Składniki na całe danie (${formatNumber(r.servings)} porcji)</strong></p><ul>${r.ingredients.map(i=>`<li>${esc(i.name)} · ${formatNumber(i.amount)} ${esc(i.unit)}</li>`).join('')}</ul>`:''}
+    ${preparation(N.recipeIngredientsPerServing(r),r.instructions,esc)}<p>${esc(r.notes)}</p><div class="actions">${link(dayPath(day,'journal','/recipe/'+pathPart(r.id)+'/'+pathPart(selectedMeal)),'Do dziennika')}
     ${link(dayPath(day,'recipes','/edit/'+pathPart(r.id)),'Edytuj')}${actionForm(h,'favorite',{kind:'recipe',id:r.id},favoriteIds.has(r.id)?'Usuń z ulubionych':'Do ulubionych')}</div></details></li>`).join('')||'<li>Brak przepisów.</li>'}</ul>
     <h3>Ostatnio spożyte posiłki</h3><ul>${N.rows(state,'entries').filter(N.isConsumed).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(i=>`<li>${i.date} · ${esc(N.mealOptions(state)[i.meal_type])} · ${esc(i.snapshot.name)}</li>`).join('')}</ul></section>`;
 }

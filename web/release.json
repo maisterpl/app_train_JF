@@ -1,6 +1,9 @@
 {
-  "version": "2026-12-03.6",
+  "version": "2026-12-03.9",
   "changes": [
+    "Gotowe dania można dodawać bezpośrednio do dziennika, a katalog ma wyszukiwarkę dań i składników w każdym widoku.",
+    "Starsze wpisy dziennika pokazują składniki na porcję, jeśli powiązany przepis jest nadal dostępny.",
+    "Przygotowanie posiłków pokazuje listę składników z ilościami przeliczonymi na jedną porcję.",
     "Lista zakupów z wybranych dań i własnych przepisów przelicza porcje i sumuje składniki.",
     "Katalog 48 gotowych dań z możliwością dodania do własnych przepisów i zmiany proporcji.",
     "Wyszukiwarka produktów spożywczych ma filtr kategorii, który działa razem z alfabetem i zmianą strony.",

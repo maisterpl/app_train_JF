@@ -3,7 +3,7 @@ import {muscleMapView,muscleDetails,muscleEditor,muscleConfigView} from './muscl
 import * as C from './calendar.mjs';
 import {workoutPlan,WorkoutDrafts} from './workout-plan.mjs';
 import {calendarView} from './calendar-view.mjs';
-import {nutritionView,updateNutritionPreview,onlineResults,menuPreview,productListPath} from './nutrition-view.mjs';
+import {nutritionView,updateNutritionPreview,onlineResults,menuPreview,productListPath,readyRecipePath} from './nutrition-view.mjs';
 import * as N from './nutrition.mjs';
 import {createFoodFacts,scanBarcode} from './nutrition-online.mjs';
 import {menuPrompt,parseMenu,applyMenu,MAX_MENU_BYTES} from './nutrition-ai.mjs';
@@ -310,7 +310,8 @@ async function render() {
     else if(screen==='profile') app.innerHTML=r[1]==='new'?profileForm():r[1]==='edit'&&profile()?profileForm(true):profile()?profileView():emptyProfile();
     else if(screen==='calendar') {preparedSchedule=null;app.innerHTML=calendarView(state,r,{esc,link,button,field,select,textarea,hidden,head});}
     else if(screen==='nutrition'){
-      const [catalog,readyRecipes]=await Promise.all([loadFoodCatalog(),r[2]==='recipes'&&['catalog','shopping'].includes(r[3])?loadReadyRecipes():[]]);
+      const needsReadyRecipes=(r[2]==='recipes'&&['catalog','shopping'].includes(r[3]))||(r[2]==='journal'&&r[3]==='ready-recipe');
+      const [catalog,readyRecipes]=await Promise.all([loadFoodCatalog(),needsReadyRecipes?loadReadyRecipes():[]]);
       if(token!==routeToken)return;
       app.innerHTML=nutritionView(state,r,catalog,{esc,link,button,field,select,textarea,hidden,head},readyRecipes);
     }
@@ -374,6 +375,10 @@ async function showRecipeProducts(input){
 }
 async function submitNutrition(action,values,form){
   const day=route()[1]||D.today(),path=`nutrition/${day}`;
+  if(action==='ready-search'){
+    go(readyRecipePath(day,values.tag,values.query.trim(),values.meal));
+    return;
+  }
   if(action==='shopping'){
     const data=new FormData(form),ready=await loadReadyRecipes(),output=$('#nutrition-shopping-result');
     if(!form.isConnected)return;
@@ -469,7 +474,8 @@ async function submitNutrition(action,values,form){
   if(action==='entry-delete'&&!confirm('Usunąć ten wpis z dziennika?'))return;
   if(action==='archive'&&!confirm('Zarchiwizować produkt? Zapisane wpisy zachowają jego wartości.'))return;
   const profileId=profile().id;
-  const [catalog,readyRecipes]=await Promise.all([loadFoodCatalog(),action==='recipe-copy-ready'?loadReadyRecipes():[]]);
+  const readyEntry=action==='entry'&&!values.id&&values.kind==='recipe'&&values.source_id?.startsWith('ready:');
+  const [catalog,readyRecipes]=await Promise.all([loadFoodCatalog(),action==='recipe-copy-ready'||readyEntry?loadReadyRecipes():[]]);
   const result=await commit(s=>{
     if(s.activeProfileId!==profileId)throw Error('Profil został zmieniony. Spróbuj ponownie.');
     if(action==='product')return N.saveProduct(s,values,values.id);
@@ -495,13 +501,14 @@ async function submitNutrition(action,values,form){
       return N.saveEntry(s,{source_id:product.id},N.productSnapshot(product),values.id);
     }
     if(action==='entry'){
-      const snapshot=values.id?null:values.kind==='recipe'?N.recipeSnapshot(N.owned(s,'recipes',values.source_id)):N.productSnapshot(N.sourceProduct(s,catalog,values.source_id));
+      const snapshot=values.id?null:values.kind==='recipe'
+        ?N.recipeSnapshot(readyEntry?N.resolveReadyRecipe(s,catalog,D.byId(readyRecipes,values.source_id.slice('ready:'.length))):N.owned(s,'recipes',values.source_id))
+        :N.productSnapshot(N.sourceProduct(s,catalog,values.source_id));
       return N.saveEntry(s,values,snapshot,values.id);
     }
     if(action==='recipe-copy-ready'){
-      const recipe=D.byId(readyRecipes,values.id);
-      const ingredients=recipe.ingredients.map(item=>N.ingredientFromProduct(N.sourceProduct(s,catalog,item.product_id),item.amount,item.unit));
-      return N.saveRecipe(s,recipe,ingredients);
+      const recipe=N.resolveReadyRecipe(s,catalog,D.byId(readyRecipes,values.id));
+      return N.saveRecipe(s,recipe,recipe.ingredients);
     }
     if(action==='recipe'){
       const prior=values.id?N.owned(s,'recipes',values.id):null;

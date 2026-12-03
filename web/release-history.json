@@ -194,6 +194,33 @@
       "version": "2026-12-03.6",
       "changes": [
         "Lista zakupów z wybranych dań i własnych przepisów przelicza porcje i sumuje składniki."
+      ],
+      "builds": [
+        "bdb3fb6fd7cb2fce"
+      ]
+    },
+    {
+      "version": "2026-12-03.7",
+      "changes": [
+        "Przygotowanie posiłków pokazuje listę składników z ilościami przeliczonymi na jedną porcję."
+      ],
+      "builds": [
+        "713efd0e11c2121d"
+      ]
+    },
+    {
+      "version": "2026-12-03.8",
+      "changes": [
+        "Starsze wpisy dziennika pokazują składniki na porcję, jeśli powiązany przepis jest nadal dostępny."
+      ],
+      "builds": [
+        "f374dda3526bfcd9"
+      ]
+    },
+    {
+      "version": "2026-12-03.9",
+      "changes": [
+        "Gotowe dania można dodawać bezpośrednio do dziennika, a katalog ma wyszukiwarkę dań i składników w każdym widoku."
       ]
     }
   ]
