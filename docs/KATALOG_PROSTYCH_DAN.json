@@ -1,0 +1,2084 @@
+{
+  "format": "sila-na-trase-recipe-catalog-v1",
+  "name": "Katalog prostych dań",
+  "nutrition_source": "Lokalny katalog USDA SR Legacy",
+  "notes": "Gramatury dotyczą produktu w stanie wskazanym w nazwie składnika. Woda do gotowania według potrzeby. Wartości odżywcze są orientacyjne i dotyczą podanych składników.",
+  "recipes": [
+    {
+      "id": "danie-01",
+      "name": "Owsianka z bananem",
+      "category": "Śniadanie",
+      "preparation_minutes": 10,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172217",
+          "name": "Mleko pełne 3,25% tłuszczu",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 100,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 438.4,
+        "protein_g": 15.3,
+        "fat_g": 10.8,
+        "carbs_g": 73.0
+      },
+      "instructions": "Ugotuj płatki w mleku. Dodaj pokrojonego banana."
+    },
+    {
+      "id": "danie-02",
+      "name": "Owsianka z jabłkiem",
+      "category": "Śniadanie",
+      "preparation_minutes": 12,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172217",
+          "name": "Mleko pełne 3,25% tłuszczu",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171688",
+          "name": "Jabłko ze skórką, surowe",
+          "amount": 140,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 422.2,
+        "protein_g": 14.6,
+        "fat_g": 10.7,
+        "carbs_g": 69.5
+      },
+      "instructions": "Zetrzyj jabłko. Ugotuj płatki w mleku, a jabłko dodaj pod koniec."
+    },
+    {
+      "id": "danie-03",
+      "name": "Omlet owsiany z bananem",
+      "category": "Śniadanie",
+      "preparation_minutes": 15,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 45,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 5,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 446.8,
+        "protein_g": 19.6,
+        "fat_g": 17.8,
+        "carbs_g": 54.0
+      },
+      "instructions": "Rozgnieć banana i wymieszaj z jajkami oraz płatkami. Usmaż omlet z obu stron na oliwie."
+    },
+    {
+      "id": "danie-04",
+      "name": "Jajecznica z pomidorem i chlebem",
+      "category": "Śniadanie",
+      "preparation_minutes": 12,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 5,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 439.0,
+        "protein_g": 26.1,
+        "fat_g": 19.5,
+        "carbs_g": 39.7
+      },
+      "instructions": "Podsmaż pokrojonego pomidora na oliwie, dodaj roztrzepane jajka i mieszaj do ścięcia. Podaj z chlebem."
+    },
+    {
+      "id": "danie-05",
+      "name": "Kanapki z jajkiem i ogórkiem",
+      "category": "Śniadanie",
+      "preparation_minutes": 15,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 90,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 35,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 406.2,
+        "protein_g": 25.6,
+        "fat_g": 13.9,
+        "carbs_g": 44.4
+      },
+      "instructions": "Ugotuj jajka na twardo, obierz i pokrój. Posmaruj chleb jogurtem i ułóż jajko oraz ogórek. Gramatura jaj dotyczy części jadalnej przed gotowaniem."
+    },
+    {
+      "id": "danie-06",
+      "name": "Jogurt z borówkami i płatkami",
+      "category": "Przekąska",
+      "preparation_minutes": 5,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171711",
+          "name": "Borówki, surowe",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 35,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 311.6,
+        "protein_g": 12.3,
+        "fat_g": 9.1,
+        "carbs_g": 47.5
+      },
+      "instructions": "Wymieszaj jogurt z płatkami i umytymi borówkami."
+    },
+    {
+      "id": "danie-07",
+      "name": "Jogurt z truskawkami i bananem",
+      "category": "Przekąska",
+      "preparation_minutes": 5,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-167762",
+          "name": "Truskawki, surowe",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 80,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 241.2,
+        "protein_g": 8.8,
+        "fat_g": 7.2,
+        "carbs_g": 39.1
+      },
+      "instructions": "Pokrój owoce i wymieszaj z jogurtem."
+    },
+    {
+      "id": "danie-08",
+      "name": "Koktajl mleczny z bananem i płatkami",
+      "category": "Przekąska",
+      "preparation_minutes": 5,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-172217",
+          "name": "Mleko pełne 3,25% tłuszczu",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 35,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 392.0,
+        "protein_g": 13.8,
+        "fat_g": 10.9,
+        "carbs_g": 63.1
+      },
+      "instructions": "Zmiksuj wszystkie składniki. Jeśli koktajl jest za gęsty, dolej wody."
+    },
+    {
+      "id": "danie-09",
+      "name": "Sałatka z pomidora i ogórka z grzankami",
+      "category": "Przekąska",
+      "preparation_minutes": 12,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 65,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 284.3,
+        "protein_g": 10.4,
+        "fat_g": 10.7,
+        "carbs_g": 39.1
+      },
+      "instructions": "Pokrój warzywa i wymieszaj z oliwą. Chleb podpiecz na suchej patelni i dodaj do sałatki."
+    },
+    {
+      "id": "danie-10",
+      "name": "Jabłko z jogurtem i płatkami",
+      "category": "Przekąska",
+      "preparation_minutes": 5,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171688",
+          "name": "Jabłko ze skórką, surowe",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 30,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 306.7,
+        "protein_g": 10.6,
+        "fat_g": 8.1,
+        "carbs_g": 50.8
+      },
+      "instructions": "Pokrój jabłko ze skórką, połącz z jogurtem i płatkami."
+    },
+    {
+      "id": "danie-11",
+      "name": "Kurczak z ryżem i brokułem",
+      "category": "Obiad",
+      "preparation_minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171077",
+          "name": "Pierś z kurczaka, bez skóry, bez kości, samo mięso, na surowo",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-169756",
+          "name": "Ryż biały długoziarnisty, suchy",
+          "amount": 75,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170379",
+          "name": "Brokuł, surowy",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 597.7,
+        "protein_g": 46.4,
+        "fat_g": 13.4,
+        "carbs_g": 71.9
+      },
+      "instructions": "Ugotuj ryż i brokuł. Pokrojonego kurczaka obsmaż na oliwie i doprowadź do pełnego ugotowania. Podaj razem."
+    },
+    {
+      "id": "danie-12",
+      "name": "Ryż z papryką i jajkiem",
+      "category": "Obiad",
+      "preparation_minutes": 15,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169757",
+          "name": "Ryż biały długoziarnisty, ugotowany bez soli",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 556.1,
+        "protein_g": 20.4,
+        "fat_g": 18.6,
+        "carbs_g": 75.8
+      },
+      "instructions": "Podsmaż cebulę i paprykę, dodaj ugotowany ryż i roztrzepane jajka. Mieszaj, aż jajka się zetną."
+    },
+    {
+      "id": "danie-13",
+      "name": "Kurczak z kaszą gryczaną i marchewką",
+      "category": "Obiad",
+      "preparation_minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171077",
+          "name": "Pierś z kurczaka, bez skóry, bez kości, samo mięso, na surowo",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170685",
+          "name": "Kasza gryczana prażona, sucha",
+          "amount": 75,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170393",
+          "name": "Marchew, surowa",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 591.7,
+        "protein_g": 44.5,
+        "fat_g": 14.4,
+        "carbs_g": 75.3
+      },
+      "instructions": "Ugotuj kaszę. Podsmaż cebulę, marchew i kawałki kurczaka na oliwie. Duś z odrobiną wody do miękkości i pełnego ugotowania mięsa."
+    },
+    {
+      "id": "danie-14",
+      "name": "Łosoś z pieczonymi ziemniakami",
+      "category": "Obiad",
+      "preparation_minutes": 40,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-175167",
+          "name": "Łosoś atlantycki hodowlany, surowy",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170026",
+          "name": "Ziemniaki ze skórką, surowe",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170379",
+          "name": "Brokuł, surowy",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 649.3,
+        "protein_g": 40.6,
+        "fat_g": 28.9,
+        "carbs_g": 58.9
+      },
+      "instructions": "Pokrój ziemniaki, wymieszaj z częścią oliwy i piecz do miękkości. Pod koniec dopiecz łososia, a brokuł ugotuj osobno."
+    },
+    {
+      "id": "danie-15",
+      "name": "Makaron z pomidorami i cebulą",
+      "category": "Obiad",
+      "preparation_minutes": 25,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169736",
+          "name": "Makaron wzbogacany, suchy",
+          "amount": 85,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 65,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 10,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 474.8,
+        "protein_g": 14.0,
+        "fat_g": 11.8,
+        "carbs_g": 79.3
+      },
+      "instructions": "Ugotuj makaron. Na oliwie podsmaż cebulę, dodaj pokrojone pomidory i duś do uzyskania sosu. Wymieszaj z makaronem."
+    },
+    {
+      "id": "danie-16",
+      "name": "Makaron z kurczakiem i papryką",
+      "category": "Obiad",
+      "preparation_minutes": 25,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169736",
+          "name": "Makaron wzbogacany, suchy",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171077",
+          "name": "Pierś z kurczaka, bez skóry, bez kości, samo mięso, na surowo",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 613.5,
+        "protein_g": 47.0,
+        "fat_g": 13.9,
+        "carbs_g": 74.6
+      },
+      "instructions": "Ugotuj makaron. Podsmaż kurczaka na oliwie, dodaj warzywa i duś do pełnego ugotowania mięsa. Połącz z makaronem."
+    },
+    {
+      "id": "danie-17",
+      "name": "Zupa z soczewicy i marchewki",
+      "category": "Kolacja",
+      "preparation_minutes": 45,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-172420",
+          "name": "Soczewica, sucha",
+          "amount": 75,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170393",
+          "name": "Marchew, surowa",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 440.3,
+        "protein_g": 21.8,
+        "fat_g": 9.5,
+        "carbs_g": 71.6
+      },
+      "instructions": "Podsmaż cebulę na oliwie. Dodaj marchew i przepłukaną soczewicę, zalej wodą. Gotuj do miękkości soczewicy, a pomidory dodaj pod koniec."
+    },
+    {
+      "id": "danie-18",
+      "name": "Kasza gryczana z pieczoną papryką i jogurtem",
+      "category": "Kolacja",
+      "preparation_minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-170685",
+          "name": "Kasza gryczana prażona, sucha",
+          "amount": 70,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 444.7,
+        "protein_g": 14.1,
+        "fat_g": 13.7,
+        "carbs_g": 73.6
+      },
+      "instructions": "Ugotuj kaszę. Paprykę i cebulę pokrój, wymieszaj z oliwą i upiecz do miękkości. Podaj z kaszą i jogurtem."
+    },
+    {
+      "id": "danie-19",
+      "name": "Serek wiejski z ogórkiem, papryką i chlebem",
+      "category": "Śniadanie",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 7,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-173417",
+          "name": "Ser domek, niskotłuszczowy, 1% tłuszczu mlecznego",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 50,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 311.0,
+        "protein_g": 32.6,
+        "fat_g": 4.2,
+        "carbs_g": 36.5
+      },
+      "instructions": "Pokrój ogórek i paprykę. Wymieszaj z serkiem i zjedz z pieczywem."
+    },
+    {
+      "id": "danie-20",
+      "name": "Jajka na miękko z sałatką ogórkową",
+      "category": "Śniadanie",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 12,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 55,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 342.2,
+        "protein_g": 22.5,
+        "fat_g": 13.6,
+        "carbs_g": 32.8
+      },
+      "instructions": "Ugotuj jajka. Pokrój ogórek, wymieszaj go z jogurtem i podaj z chlebem."
+    },
+    {
+      "id": "danie-21",
+      "name": "Serek wiejski z jabłkiem i borówkami",
+      "category": "Przekąska",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 5,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-173417",
+          "name": "Ser domek, niskotłuszczowy, 1% tłuszczu mlecznego",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171688",
+          "name": "Jabłko ze skórką, surowe",
+          "amount": 130,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171711",
+          "name": "Borówki, surowe",
+          "amount": 70,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 251.5,
+        "protein_g": 25.6,
+        "fat_g": 2.5,
+        "carbs_g": 33.5
+      },
+      "instructions": "Pokrój jabłko, połącz z serkiem i umytymi borówkami."
+    },
+    {
+      "id": "danie-22",
+      "name": "Jogurt z truskawkami i płatkami owsianymi",
+      "category": "Przekąska",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 5,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 170,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-167762",
+          "name": "Truskawki, surowe",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 20,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 237.1,
+        "protein_g": 9.7,
+        "fat_g": 7.4,
+        "carbs_g": 35.3
+      },
+      "instructions": "Pokrój truskawki i wymieszaj z jogurtem oraz płatkami."
+    },
+    {
+      "id": "danie-23",
+      "name": "Krem z brokułów i ziemniaków z serkiem",
+      "category": "Obiad",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 25,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-170379",
+          "name": "Brokuł, surowy",
+          "amount": 280,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170026",
+          "name": "Ziemniaki ze skórką, surowe",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173417",
+          "name": "Ser domek, niskotłuszczowy, 1% tłuszczu mlecznego",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 5,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 361.3,
+        "protein_g": 26.4,
+        "fat_g": 7.4,
+        "carbs_g": 52.8
+      },
+      "instructions": "Podsmaż cebulę, dodaj warzywa i zalej wodą. Ugotuj, zmiksuj i podaj z serkiem."
+    },
+    {
+      "id": "danie-24",
+      "name": "Dorsz z marchewką i ziemniakami",
+      "category": "Obiad",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 35,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171955",
+          "name": "Ryby, dorsze, atlantyckie, surowe",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170393",
+          "name": "Marchew, surowa",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170026",
+          "name": "Ziemniaki ze skórką, surowe",
+          "amount": 230,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 7,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 452.2,
+        "protein_g": 38.3,
+        "fat_g": 8.8,
+        "carbs_g": 55.6
+      },
+      "instructions": "Upiecz pokrojone ziemniaki i marchew z oliwą. Pod koniec dołóż dorsza i piecz do ugotowania ryby."
+    },
+    {
+      "id": "danie-25",
+      "name": "Dorsz duszony w pomidorach",
+      "category": "Obiad",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 25,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171955",
+          "name": "Ryby, dorsze, atlantyckie, surowe",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 7,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 60,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 431.5,
+        "protein_g": 42.5,
+        "fat_g": 10.9,
+        "carbs_g": 41.3
+      },
+      "instructions": "Podsmaż cebulę, dodaj pomidory i duś do powstania sosu. Dołóż rybę, ugotuj ją pod przykryciem i podaj z chlebem."
+    },
+    {
+      "id": "danie-26",
+      "name": "Sałatka z grillowanym kurczakiem i sosem jogurtowym",
+      "category": "Obiad",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 12,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171534",
+          "name": "Pierś z kurczaka, bez skóry, bez kości, samo mięso, z grilla",
+          "amount": 130,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 170,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 90,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 65,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 55,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 449.6,
+        "protein_g": 52.1,
+        "fat_g": 8.9,
+        "carbs_g": 43.6
+      },
+      "instructions": "Pokrój warzywa i wcześniej ugrillowaną pierś. Dodaj jogurt, wymieszaj i podaj z chlebem."
+    },
+    {
+      "id": "danie-27",
+      "name": "Kurczak w pomidorach z pieczonym ziemniakiem",
+      "category": "Obiad",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 35,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171077",
+          "name": "Pierś z kurczaka, bez skóry, bez kości, samo mięso, na surowo",
+          "amount": 170,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 230,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170026",
+          "name": "Ziemniaki ze skórką, surowe",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 45,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 7,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 479.3,
+        "protein_g": 44.9,
+        "fat_g": 12.1,
+        "carbs_g": 48.1
+      },
+      "instructions": "Upiecz ziemniaka. Na oliwie podsmaż cebulę i kurczaka, dodaj pomidory i duś do ugotowania mięsa."
+    },
+    {
+      "id": "danie-28",
+      "name": "Frittata z brokułem i papryką",
+      "category": "Kolacja",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 22,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170379",
+          "name": "Brokuł, surowy",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 5,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 50,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 461.7,
+        "protein_g": 30.3,
+        "fat_g": 21.9,
+        "carbs_g": 38.4
+      },
+      "instructions": "Ugotuj brokuł na półtwardo. Podsmaż paprykę, dodaj brokuł i jajka. Smaż pod przykryciem do ścięcia i podaj z chlebem."
+    },
+    {
+      "id": "danie-29",
+      "name": "Sałatka z czarną fasolą, pomidorem i papryką",
+      "category": "Kolacja",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 10,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-175238",
+          "name": "Fasola, czarne, dojrzałe nasiona, konserwowane, niskosodowe",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 7,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 275.5,
+        "protein_g": 12.6,
+        "fat_g": 8.2,
+        "carbs_g": 42.0
+      },
+      "instructions": "Odsącz fasolę. Pokrój warzywa, połącz wszystko i wymieszaj z oliwą."
+    },
+    {
+      "id": "danie-30",
+      "name": "Pasta jajeczna z serkiem i ogórkiem",
+      "category": "Kolacja",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 15,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173417",
+          "name": "Ser domek, niskotłuszczowy, 1% tłuszczu mlecznego",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 70,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 420.8,
+        "protein_g": 36.8,
+        "fat_g": 13.3,
+        "carbs_g": 37.5
+      },
+      "instructions": "Ugotuj jajka, rozgnieć je z serkiem i nałóż na chleb. Podaj z pokrojonym ogórkiem."
+    },
+    {
+      "id": "danie-31",
+      "name": "Kanapki z serkiem wiejskim i pomidorem",
+      "category": "Kolacja",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 7,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-173417",
+          "name": "Ser domek, niskotłuszczowy, 1% tłuszczu mlecznego",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 20,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 353.6,
+        "protein_g": 31.4,
+        "fat_g": 4.8,
+        "carbs_g": 46.6
+      },
+      "instructions": "Nałóż serek na chleb i dodaj plasterki pomidora oraz drobno posiekaną cebulę."
+    },
+    {
+      "id": "danie-32",
+      "name": "Zupa pomidorowa z ryżem i jogurtem",
+      "category": "Obiad",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 25,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170393",
+          "name": "Marchew, surowa",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-169757",
+          "name": "Ryż biały długoziarnisty, ugotowany bez soli",
+          "amount": 130,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 5,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 364.8,
+        "protein_g": 9.7,
+        "fat_g": 8.2,
+        "carbs_g": 65.3
+      },
+      "instructions": "Podsmaż cebulę, dodaj pomidory, marchew i wodę. Ugotuj, zmiksuj, dodaj ugotowany ryż i jogurt."
+    },
+    {
+      "id": "danie-33",
+      "name": "Sałatka ziemniaczana z jajkiem i jogurtem",
+      "category": "Kolacja",
+      "tags": [
+        "redukcja"
+      ],
+      "preparation_minutes": 25,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-170026",
+          "name": "Ziemniaki ze skórką, surowe",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 25,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 386.2,
+        "protein_g": 20.8,
+        "fat_g": 12.4,
+        "carbs_g": 48.9
+      },
+      "instructions": "Ugotuj ziemniaki i jajka. Pokrój je z ogórkiem, dodaj cebulę i wymieszaj z jogurtem."
+    },
+    {
+      "id": "danie-34",
+      "name": "Owsianka nocna z borówkami",
+      "category": "Śniadanie",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 7,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 75,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172217",
+          "name": "Mleko pełne 3,25% tłuszczu",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171711",
+          "name": "Borówki, surowe",
+          "amount": 120,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 535.6,
+        "protein_g": 20.8,
+        "fat_g": 15.1,
+        "carbs_g": 82.3
+      },
+      "instructions": "Wymieszaj płatki z jogurtem i mlekiem. Zostaw w lodówce na noc, a rano dodaj borówki. Czas nie obejmuje chłodzenia."
+    },
+    {
+      "id": "danie-35",
+      "name": "Placuszki owsiano-jabłkowe",
+      "category": "Śniadanie",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 18,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 70,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171287",
+          "name": "Jajko surowe bez skorupki",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171688",
+          "name": "Jabłko ze skórką, surowe",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 6,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 75,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 585.1,
+        "protein_g": 24.8,
+        "fat_g": 22.8,
+        "carbs_g": 72.3
+      },
+      "instructions": "Wymieszaj starte jabłko z płatkami i jajkami. Usmaż małe placki na oliwie i podaj z jogurtem."
+    },
+    {
+      "id": "danie-36",
+      "name": "Ryż na mleku z bananem",
+      "category": "Śniadanie",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 12,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169757",
+          "name": "Ryż biały długoziarnisty, ugotowany bez soli",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172217",
+          "name": "Mleko pełne 3,25% tłuszczu",
+          "amount": 230,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 120,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 533.1,
+        "protein_g": 14.5,
+        "fat_g": 8.5,
+        "carbs_g": 100.4
+      },
+      "instructions": "Podgrzej ugotowany ryż z mlekiem, krótko gotuj do zgęstnienia i dodaj banana."
+    },
+    {
+      "id": "danie-37",
+      "name": "Miska jogurtowa z bananem, borówkami i płatkami",
+      "category": "Śniadanie",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 7,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 230,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171711",
+          "name": "Borówki, surowe",
+          "amount": 90,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 65,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 544.8,
+        "protein_g": 18.5,
+        "fat_g": 12.4,
+        "carbs_g": 95.2
+      },
+      "instructions": "Dodaj owoce i płatki do jogurtu. Zostaw na kilka minut, jeśli wolisz miękkie płatki."
+    },
+    {
+      "id": "danie-38",
+      "name": "Koktajl truskawkowo-bananowy z owsem",
+      "category": "Przekąska",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 7,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-172217",
+          "name": "Mleko pełne 3,25% tłuszczu",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-167762",
+          "name": "Truskawki, surowe",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 45,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 480.8,
+        "protein_g": 16.4,
+        "fat_g": 12.3,
+        "carbs_g": 81.1
+      },
+      "instructions": "Zmiksuj wszystkie składniki. W razie potrzeby rozcieńcz wodą."
+    },
+    {
+      "id": "danie-39",
+      "name": "Serek wiejski z bananem i płatkami",
+      "category": "Przekąska",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 6,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-173417",
+          "name": "Ser domek, niskotłuszczowy, 1% tłuszczu mlecznego",
+          "amount": 220,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 125,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173904",
+          "name": "Płatki owsiane, suche",
+          "amount": 55,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 478.1,
+        "protein_g": 35.9,
+        "fat_g": 6.2,
+        "carbs_g": 71.8
+      },
+      "instructions": "Pokrój banana. Wymieszaj z serkiem i płatkami lub ułóż składniki warstwami."
+    },
+    {
+      "id": "danie-40",
+      "name": "Tosty z bananem i jogurtem",
+      "category": "Przekąska",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 9,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-172688",
+          "name": "Chleb pełnoziarnisty pszenny",
+          "amount": 110,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173944",
+          "name": "Banan, surowy",
+          "amount": 135,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 130,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 476.6,
+        "protein_g": 19.7,
+        "fat_g": 8.5,
+        "carbs_g": 83.9
+      },
+      "instructions": "Podpiecz pieczywo, posmaruj jogurtem i ułóż plasterki banana."
+    },
+    {
+      "id": "danie-41",
+      "name": "Ryż z łososiem, brokułem i marchewką",
+      "category": "Obiad",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 32,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169756",
+          "name": "Ryż biały długoziarnisty, suchy",
+          "amount": 85,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-175167",
+          "name": "Łosoś atlantycki hodowlany, surowy",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170379",
+          "name": "Brokuł, surowy",
+          "amount": 170,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170393",
+          "name": "Marchew, surowa",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 7,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 782.9,
+        "protein_g": 42.4,
+        "fat_g": 28.6,
+        "carbs_g": 88.8
+      },
+      "instructions": "Ugotuj ryż i warzywa. Upiecz łososia z oliwą i podaj na ryżu z warzywami."
+    },
+    {
+      "id": "danie-42",
+      "name": "Dorsz z kaszą gryczaną i brokułem",
+      "category": "Obiad",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171955",
+          "name": "Ryby, dorsze, atlantyckie, surowe",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170685",
+          "name": "Kasza gryczana prażona, sucha",
+          "amount": 85,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170379",
+          "name": "Brokuł, surowy",
+          "amount": 160,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 566.8,
+        "protein_g": 46.5,
+        "fat_g": 12.1,
+        "carbs_g": 74.3
+      },
+      "instructions": "Ugotuj kaszę i brokuł. Dorsza upiecz z oliwą i podaj razem."
+    },
+    {
+      "id": "danie-43",
+      "name": "Ryż z czarną fasolą i pomidorami",
+      "category": "Obiad",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169756",
+          "name": "Ryż biały długoziarnisty, suchy",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-175238",
+          "name": "Fasola, czarne, dojrzałe nasiona, konserwowane, niskosodowe",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 588.5,
+        "protein_g": 19.3,
+        "fat_g": 9.8,
+        "carbs_g": 107.6
+      },
+      "instructions": "Ugotuj ryż. Podduś paprykę z pomidorami, dodaj odsączoną fasolę i podaj z ryżem."
+    },
+    {
+      "id": "danie-44",
+      "name": "Makaron z soczewicą w sosie pomidorowym",
+      "category": "Obiad",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 45,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169736",
+          "name": "Makaron wzbogacany, suchy",
+          "amount": 85,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-172420",
+          "name": "Soczewica, sucha",
+          "amount": 55,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170457",
+          "name": "Pomidor, surowy",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 45,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 642.7,
+        "protein_g": 27.3,
+        "fat_g": 10.4,
+        "carbs_g": 112.2
+      },
+      "instructions": "Ugotuj soczewicę i makaron. Na oliwie podduś cebulę i pomidory. Dodaj soczewicę, wymieszaj z makaronem."
+    },
+    {
+      "id": "danie-45",
+      "name": "Kurczak z ziemniakami i surówką z marchewki",
+      "category": "Obiad",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 35,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-171077",
+          "name": "Pierś z kurczaka, bez skóry, bez kości, samo mięso, na surowo",
+          "amount": 165,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170026",
+          "name": "Ziemniaki ze skórką, surowe",
+          "amount": 320,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170393",
+          "name": "Marchew, surowa",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 70,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 619.3,
+        "protein_g": 47.5,
+        "fat_g": 15.2,
+        "carbs_g": 73.6
+      },
+      "instructions": "Upiecz ziemniaki i kurczaka z oliwą. Zetrzyj marchew, wymieszaj z jogurtem i podaj obok."
+    },
+    {
+      "id": "danie-46",
+      "name": "Makaron z brokułem i serkiem wiejskim",
+      "category": "Obiad",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 20,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169736",
+          "name": "Makaron wzbogacany, suchy",
+          "amount": 90,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170379",
+          "name": "Brokuł, surowy",
+          "amount": 180,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-173417",
+          "name": "Ser domek, niskotłuszczowy, 1% tłuszczu mlecznego",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 7,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 601.0,
+        "protein_g": 41.6,
+        "fat_g": 11.1,
+        "carbs_g": 84.6
+      },
+      "instructions": "Ugotuj makaron i brokuł. Wymieszaj jeszcze ciepłe składniki z serkiem i oliwą."
+    },
+    {
+      "id": "danie-47",
+      "name": "Kasza gryczana z łososiem i pieczoną papryką",
+      "category": "Obiad",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 30,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-170685",
+          "name": "Kasza gryczana prażona, sucha",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-175167",
+          "name": "Łosoś atlantycki hodowlany, surowy",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170108",
+          "name": "Papryka czerwona, surowa",
+          "amount": 170,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-170000",
+          "name": "Cebula, surowa",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 8,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 706.9,
+        "protein_g": 40.3,
+        "fat_g": 29.5,
+        "carbs_g": 75.8
+      },
+      "instructions": "Ugotuj kaszę. Upiecz paprykę i cebulę na oliwie, a pod koniec dołóż łososia i piecz do ugotowania ryby."
+    },
+    {
+      "id": "danie-48",
+      "name": "Ryż z grillowanym kurczakiem i sosem jogurtowym",
+      "category": "Obiad",
+      "tags": [
+        "sportowe"
+      ],
+      "preparation_minutes": 15,
+      "servings": 1,
+      "ingredients": [
+        {
+          "product_id": "usda-169757",
+          "name": "Ryż biały długoziarnisty, ugotowany bez soli",
+          "amount": 260,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171534",
+          "name": "Pierś z kurczaka, bez skóry, bez kości, samo mięso, z grilla",
+          "amount": 140,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-168409",
+          "name": "Ogórek ze skórką, surowy",
+          "amount": 130,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171284",
+          "name": "Jogurt naturalny, pełnotłusty",
+          "amount": 110,
+          "unit": "g"
+        },
+        {
+          "product_id": "usda-171413",
+          "name": "Oliwa z oliwek",
+          "amount": 6,
+          "unit": "g"
+        }
+      ],
+      "nutrition_per_serving": {
+        "kcal": 689.0,
+        "protein_g": 54.4,
+        "fat_g": 14.9,
+        "carbs_g": 83.1
+      },
+      "instructions": "Podgrzej ugotowany ryż i wcześniej ugrillowanego kurczaka. Pokrojonego ogórka wymieszaj z jogurtem i podaj na ryżu."
+    }
+  ]
+}

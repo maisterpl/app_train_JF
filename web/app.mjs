@@ -310,9 +310,9 @@ async function render() {
     else if(screen==='profile') app.innerHTML=r[1]==='new'?profileForm():r[1]==='edit'&&profile()?profileForm(true):profile()?profileView():emptyProfile();
     else if(screen==='calendar') {preparedSchedule=null;app.innerHTML=calendarView(state,r,{esc,link,button,field,select,textarea,hidden,head});}
     else if(screen==='nutrition'){
-      const catalog=await loadFoodCatalog();
+      const [catalog,readyRecipes]=await Promise.all([loadFoodCatalog(),r[2]==='recipes'&&['catalog','shopping'].includes(r[3])?loadReadyRecipes():[]]);
       if(token!==routeToken)return;
-      app.innerHTML=nutritionView(state,r,catalog,{esc,link,button,field,select,textarea,hidden,head});
+      app.innerHTML=nutritionView(state,r,catalog,{esc,link,button,field,select,textarea,hidden,head},readyRecipes);
     }
     else if(screen==='plans') app.innerHTML=plansView();
     else if(screen==='ai-training') app.innerHTML=aiTrainingView();
@@ -330,7 +330,15 @@ async function render() {
   } catch(error) {app.innerHTML=head('Nie można otworzyć widoku')+`<p class="warning">${esc(error.message)}</p>`+link('start','Wróć na start');}
 }
 function rememberDraft() {const form=$('#set-form');if(form)drafts.save(Object.fromEntries(new FormData(form)),form.dataset.draftMode||'new');}
-let foodCatalogPromise;
+let foodCatalogPromise,readyRecipesPromise;
+function loadReadyRecipes(){
+  return readyRecipesPromise??=fetch('./recipe-catalog.json').then(async response=>{
+    if(!response.ok)throw Error('Nie można wczytać gotowych dań.');
+    const data=await response.json();
+    if(data.format!=='sila-na-trase-recipe-catalog-v1'||!Array.isArray(data.recipes))throw Error('Niepoprawny katalog gotowych dań.');
+    return data.recipes;
+  }).catch(error=>{readyRecipesPromise=null;throw error;});
+}
 const searchFoodFacts=createFoodFacts(), pendingFoodFacts=new Map();
 let stopCamera,preparedMenu;
 function closeNutritionCamera(){
@@ -366,6 +374,20 @@ async function showRecipeProducts(input){
 }
 async function submitNutrition(action,values,form){
   const day=route()[1]||D.today(),path=`nutrition/${day}`;
+  if(action==='shopping'){
+    const data=new FormData(form),ready=await loadReadyRecipes(),output=$('#nutrition-shopping-result');
+    if(!form.isConnected)return;
+    const selections=['own','ready'].flatMap(kind=>data.getAll(kind).map(id=>({
+      recipe:kind==='own'?N.owned(state,'recipes',id):D.byId(ready,id),servings:data.get(`portions_${kind}_${id}`),
+    })));
+    const list=N.shoppingList(selections);
+    const unitLabel={g:'g',ml:'ml',piece:'szt.',serving:'porcji',tsp:'łyżeczki',tbsp:'łyżki',cup:'szklanki'};
+    const amount=new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2});
+    output.innerHTML=`<h2>Produkty do kupienia</h2><ul class="list">${list.map(item=>`<li><label><input type="checkbox"> ${esc(item.name)} · <strong>${amount.format(item.amount)} ${esc(unitLabel[item.unit]??item.unit)}</strong></label></li>`).join('')}</ul>`;
+    output.hidden=false;
+    output.scrollIntoView({block:'start'});
+    return;
+  }
   if(action==='date'){go(`nutrition/${D.date(values.date)}`);return;}
   if(action==='search'||action==='product-page'){
     const section=values.section==='favorites'?'favorites':'products';
@@ -446,7 +468,8 @@ async function submitNutrition(action,values,form){
   }
   if(action==='entry-delete'&&!confirm('Usunąć ten wpis z dziennika?'))return;
   if(action==='archive'&&!confirm('Zarchiwizować produkt? Zapisane wpisy zachowają jego wartości.'))return;
-  const profileId=profile().id,catalog=await loadFoodCatalog();
+  const profileId=profile().id;
+  const [catalog,readyRecipes]=await Promise.all([loadFoodCatalog(),action==='recipe-copy-ready'?loadReadyRecipes():[]]);
   const result=await commit(s=>{
     if(s.activeProfileId!==profileId)throw Error('Profil został zmieniony. Spróbuj ponownie.');
     if(action==='product')return N.saveProduct(s,values,values.id);
@@ -474,6 +497,11 @@ async function submitNutrition(action,values,form){
     if(action==='entry'){
       const snapshot=values.id?null:values.kind==='recipe'?N.recipeSnapshot(N.owned(s,'recipes',values.source_id)):N.productSnapshot(N.sourceProduct(s,catalog,values.source_id));
       return N.saveEntry(s,values,snapshot,values.id);
+    }
+    if(action==='recipe-copy-ready'){
+      const recipe=D.byId(readyRecipes,values.id);
+      const ingredients=recipe.ingredients.map(item=>N.ingredientFromProduct(N.sourceProduct(s,catalog,item.product_id),item.amount,item.unit));
+      return N.saveRecipe(s,recipe,ingredients);
     }
     if(action==='recipe'){
       const prior=values.id?N.owned(s,'recipes',values.id):null;
@@ -504,6 +532,7 @@ async function submitNutrition(action,values,form){
   });
   if(action==='product'||action==='online-save')go(`${path}/products/results/${encodeURIComponent(result.name)}`);
   else if(action==='recipe')go(`${path}/recipes`);
+  else if(action==='recipe-copy-ready')go(`${path}/recipes/edit/${result.id}`);
   else if(action==='resolve')go(`nutrition/${result.date}/journal`);
   else if(action==='entry'||action==='batch'||action==='copy')go(`nutrition/${values.date??values.to}/journal`);
   else await render();

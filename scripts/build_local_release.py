@@ -2,11 +2,13 @@
 import hashlib
 import json
 import re
+import shutil
 import struct
 import zlib
 from pathlib import Path
 
 WEB = Path(__file__).resolve().parents[1] / 'web'
+shutil.copyfile(WEB.parent / 'docs' / 'KATALOG_PROSTYCH_DAN.json', WEB / 'recipe-catalog.json')
 
 
 def chunk(kind, data):

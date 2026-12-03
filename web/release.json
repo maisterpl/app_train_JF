@@ -1,6 +1,8 @@
 {
-  "version": "2026-12-03.4",
+  "version": "2026-12-03.6",
   "changes": [
+    "Lista zakupów z wybranych dań i własnych przepisów przelicza porcje i sumuje składniki.",
+    "Katalog 48 gotowych dań z możliwością dodania do własnych przepisów i zmiany proporcji.",
     "Wyszukiwarka produktów spożywczych ma filtr kategorii, który działa razem z alfabetem i zmianą strony.",
     "Numer strony i przyciski nawigacji katalogu produktów są w jednym poziomym pasku.",
     "Katalog produktów spożywczych: wpisywanie numeru strony i skoki do nazw na wybraną literę.",

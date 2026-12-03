@@ -326,6 +326,22 @@ export function saveRecipe(state,input,ingredients,id){
 export function recipeSnapshot(recipe){
   return {name:recipe.name,base_unit:'recipe',prepared_weight_g:recipe.prepared_weight_g,servings:recipe.servings,values:clone(recipe.total),default_amount:1,instructions:recipe.instructions??''};
 }
+export function shoppingList(selections){
+  if(!selections.length)throw Error('Wybierz co najmniej jedno danie.');
+  const grouped=new Map();
+  for(const {recipe,servings} of selections){
+    const multiplier=quantity(servings,'Liczba porcji',{min:0.01,max:100})/recipe.servings;
+    for(const ingredient of recipe.ingredients){
+      const {name}=ingredient,grams=ingredient.grams,unit=grams==null?ingredient.unit:'g';
+      const amount=(grams??ingredient.amount)*multiplier;
+      const key=JSON.stringify([ingredient.product_id??ingredient.source_id??searchKey(name),unit]);
+      const existing=grouped.get(key);
+      if(existing)existing.amount+=amount;
+      else grouped.set(key,{name,amount,unit});
+    }
+  }
+  return [...grouped.values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'));
+}
 export function saveMenu(state,input){return save(state,'menus',input);}
 export function nutritionStatistics(state,start,end){
   date(start);date(end);

@@ -176,6 +176,24 @@
       "version": "2026-12-03.4",
       "changes": [
         "Wyszukiwarka produktów spożywczych ma filtr kategorii, który działa razem z alfabetem i zmianą strony."
+      ],
+      "builds": [
+        "7fba9c25d754d176"
+      ]
+    },
+    {
+      "version": "2026-12-03.5",
+      "changes": [
+        "Katalog 48 gotowych dań z możliwością dodania do własnych przepisów i zmiany proporcji."
+      ],
+      "builds": [
+        "0d71ede45a973021"
+      ]
+    },
+    {
+      "version": "2026-12-03.6",
+      "changes": [
+        "Lista zakupów z wybranych dań i własnych przepisów przelicza porcje i sumuje składniki."
       ]
     }
   ]
