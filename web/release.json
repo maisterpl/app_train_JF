@@ -1,6 +1,14 @@
 {
-  "version": "2026-12-02.1",
+  "version": "2026-12-03.4",
   "changes": [
+    "Wyszukiwarka produktów spożywczych ma filtr kategorii, który działa razem z alfabetem i zmianą strony.",
+    "Numer strony i przyciski nawigacji katalogu produktów są w jednym poziomym pasku.",
+    "Katalog produktów spożywczych: wpisywanie numeru strony i skoki do nazw na wybraną literę.",
+    "Wszystkie produkty USDA mają polskie nazwy. Wyszukiwanie obsługuje także oryginalne nazwy angielskie.",
+    "W przepisach można wybierać składniki z widocznej listy produktów spożywczych, również na telefonie.",
+    "Posiłki: dziennik, baza 1500 produktów USDA, przepisy i kopiowanie posiłków.",
+    "Cele i statystyki żywieniowe, spożycie w kalendarzu i eksport CSV.",
+    "Open Food Facts, skanowanie kodów oraz import jadłospisów AI z zatwierdzaniem faktycznego spożycia.",
     "Naprawiono tworzenie własnych ćwiczeń z biblioteki i planu, dodano powrót do edytowanej pozycji i polski komunikat przy braku nazwy.",
     "Opis aktualizacji pokazuje zbiorcze zmiany od wersji zainstalowanej na tym urządzeniu, także po pominięciu kilku wydań.",
     "Zmiana fazy przy tworzeniu planu aktualizuje domyślną nazwę, zachowując nazwę wpisaną ręcznie.",

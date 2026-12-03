@@ -1,9 +1,11 @@
 import * as M from './muscles.mjs';
 import {clone,newState,validateState,uid,prescription,youtubeURL} from './domain.mjs';
+import {backupNutrition,restoreNutrition,validateNutrition} from './nutrition.mjs';
 
 export const MAX_BACKUP_BYTES=20*1024*1024;
 export function makeBackup(state,profileId=null) {
   const data=clone(state);data.calendar??=[];delete data.intervalExports;
+  backupNutrition(data,profileId);
   if(profileId) {
     data.profiles=data.profiles.filter(p=>p.id===profileId);
     for(const key of ['weights','rms','plans','workouts','calendar']) data[key]=data[key].filter(r=>r.profile_id===profileId);
@@ -49,6 +51,7 @@ export async function parseBackup(raw) {
   else if(input?.schema_version===2) data=fromDjango(input);
   else throw Error('Nieobsługiwany format lub wersja kopii.');
   validateState(data);
+  validateNutrition(data);
   if(!data.profiles.length) throw Error('Kopia nie zawiera żadnego profilu.');
   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
   const fingerprint=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -56,6 +59,7 @@ export async function parseBackup(raw) {
 }
 export function importBackup(target,prepared) {
   validateState(prepared.data);
+  validateNutrition(prepared.data);
   if((target.imported||[]).includes(prepared.fingerprint)) throw Error('Ten plik został już zaimportowany. Dane nie zostały powielone.');
   const source=clone(prepared.data),maps={};source.calendar??=[];target.calendar??=[];
   M.migrateMuscles(source);
@@ -87,10 +91,12 @@ export function importBackup(target,prepared) {
   }
   for(const e of source.calendar){e.id=ref('calendar',e.id);e.profile_id=ref('profiles',e.profile_id);e.plan_id=ref('plans',e.plan_id);e.workout_id=ref('workouts',e.workout_id);for(const t of e.targets){t.exercise_id=ref('exercises',t.exercise_id);t.item_id=nestedIds.get(t.item_id)??uid();}}
   for(const k of Object.keys(maps)) target[k].push(...source[k]);
+  restoreNutrition(target,source,maps.profiles);
   if(target.muscle_config==null&&source.muscle_config!=null)target.muscle_config=clone(source.muscle_config);
   target.activeProfileId=source.profiles[0].id;
   target.imported=[...(target.imported||[]),prepared.fingerprint];
   validateState(target);
+  validateNutrition(target);
   return source.profiles.length;
 }
 const csvCell=value=>`"${String(value??'').replace(/^[=+\-@\t\r]/,"'$&").replaceAll('"','""')}"`;

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Siła na trasę — jadłospis AI v1",
+  "type": "object",
+  "required": ["format", "name", "days", "daily_plans"],
+  "properties": {
+    "format": {"const": "sila-na-trase-nutrition-ai-v1"},
+    "name": {"$ref": "#/$defs/name"},
+    "days": {"type": "integer", "minimum": 1, "maximum": 31},
+    "daily_plans": {"type": "array", "minItems": 1, "maxItems": 31, "items": {"$ref": "#/$defs/day"}}
+  },
+  "$defs": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S"},
+    "macro": {"type": ["number", "null"], "minimum": 0, "maximum": 2000},
+    "day": {
+      "type": "object",
+      "required": ["day", "meals"],
+      "properties": {
+        "day": {"type": "integer", "minimum": 1, "maximum": 31},
+        "day_type": {"enum": [null, "default", "rest", "recovery", "strength", "easy", "intense", "long", "race", "training"]},
+        "targets": {
+          "type": ["object", "null"],
+          "properties": {
+            "kcal": {"type": ["number", "null"], "minimum": 0, "maximum": 15000},
+            "protein_g": {"$ref": "#/$defs/macro"},
+            "fat_g": {"$ref": "#/$defs/macro"},
+            "carbs_g": {"$ref": "#/$defs/macro"},
+            "fiber_g": {"$ref": "#/$defs/macro"}
+          }
+        },
+        "meals": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/meal"}}
+      }
+    },
+    "meal": {
+      "type": "object",
+      "required": ["name", "meal_type", "ingredients"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "meal_type": {"enum": ["breakfast", "second_breakfast", "lunch", "afternoon", "dinner", "snack", "pre_workout", "during_workout", "post_workout"]},
+        "servings": {"type": ["number", "null"], "minimum": 0.001, "maximum": 100},
+        "prepared_weight_g": {"type": ["number", "null"], "minimum": 0.001, "maximum": 100000},
+        "instructions": {"type": ["string", "null"], "maxLength": 10000},
+        "notes": {"type": ["string", "null"], "maxLength": 2000},
+        "ingredients": {"type": "array", "minItems": 1, "maxItems": 30, "items": {"$ref": "#/$defs/ingredient"}}
+      }
+    },
+    "ingredient": {
+      "type": "object",
+      "required": ["name", "amount", "unit"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "amount": {"type": "number", "minimum": 0.001, "maximum": 100000},
+        "unit": {"enum": ["g", "ml", "piece", "serving", "tsp", "tbsp", "cup"]}
+      }
+    }
+  }
+}

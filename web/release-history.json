@@ -128,6 +128,54 @@
       "version": "2026-12-02.1",
       "changes": [
         "Naprawiono tworzenie własnych ćwiczeń z biblioteki i planu, dodano powrót do edytowanej pozycji i polski komunikat przy braku nazwy."
+      ],
+      "builds": [
+        "7ddb4a8a8a0b9415"
+      ]
+    },
+    {
+      "version": "2026-12-02.2",
+      "changes": [
+        "Posiłki: dziennik, baza 1500 produktów USDA, przepisy i kopiowanie posiłków.",
+        "Cele i statystyki żywieniowe, spożycie w kalendarzu i eksport CSV.",
+        "Open Food Facts, skanowanie kodów oraz import jadłospisów AI z zatwierdzaniem faktycznego spożycia."
+      ],
+      "builds": [
+        "e1a0d4d89f8ced64"
+      ]
+    },
+    {
+      "version": "2026-12-03.1",
+      "changes": [
+        "Wszystkie produkty USDA mają polskie nazwy. Wyszukiwanie obsługuje także oryginalne nazwy angielskie.",
+        "W przepisach można wybierać składniki z widocznej listy produktów spożywczych, również na telefonie."
+      ],
+      "builds": [
+        "13d1f6f2332af107"
+      ]
+    },
+    {
+      "version": "2026-12-03.2",
+      "changes": [
+        "Katalog produktów spożywczych: wpisywanie numeru strony i skoki do nazw na wybraną literę."
+      ],
+      "builds": [
+        "36b57d49d1a79ee8"
+      ]
+    },
+    {
+      "version": "2026-12-03.3",
+      "changes": [
+        "Numer strony i przyciski nawigacji katalogu produktów są w jednym poziomym pasku."
+      ],
+      "builds": [
+        "7952374cd78628e4"
+      ]
+    },
+    {
+      "version": "2026-12-03.4",
+      "changes": [
+        "Wyszukiwarka produktów spożywczych ma filtr kategorii, który działa razem z alfabetem i zmianą strony."
       ]
     }
   ]

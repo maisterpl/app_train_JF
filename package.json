@@ -12,7 +12,8 @@
     "test:workout-plan": "node scripts/browser_workout_plan.cjs",
     "test:workout-scroll": "node scripts/browser_workout_scroll.cjs",
     "test:muscles": "node scripts/browser_muscles.cjs",
-    "test:release-difference": "node scripts/browser_release_difference.cjs"
+    "test:release-difference": "node scripts/browser_release_difference.cjs",
+    "test:nutrition": "node scripts/browser_nutrition.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

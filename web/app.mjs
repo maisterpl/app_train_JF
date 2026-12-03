@@ -3,6 +3,10 @@ import {muscleMapView,muscleDetails,muscleEditor,muscleConfigView} from './muscl
 import * as C from './calendar.mjs';
 import {workoutPlan,WorkoutDrafts} from './workout-plan.mjs';
 import {calendarView} from './calendar-view.mjs';
+import {nutritionView,updateNutritionPreview,onlineResults,menuPreview,productListPath} from './nutrition-view.mjs';
+import * as N from './nutrition.mjs';
+import {createFoodFacts,scanBarcode} from './nutrition-online.mjs';
+import {menuPrompt,parseMenu,applyMenu,MAX_MENU_BYTES} from './nutrition-ai.mjs';
 import * as ICA from './intervals-account.mjs';
 import * as ICU from './intervals.mjs';
 import * as D from './domain.mjs';
@@ -78,7 +82,7 @@ function profileBar() {
   trainingTab.querySelector('.active-workout-label').hidden=!activeWorkout;
   $('#active-profile').innerHTML=state.profiles.length?state.profiles.map(p=>`<option value="${esc(p.id)}" ${p.id===state.activeProfileId?'selected':''}>${esc(p.name)}</option>`).join(''):'<option value="">Dodaj pierwszy profil</option>';
   const first=route()[0]||'start';
-  for(const a of document.querySelectorAll('nav a')) {const matches=a.hash===`#/${first}`||(first==='workout'&&a.hash==='#/history')||(first==='plan'&&a.hash==='#/plans')||(first==='exercise'&&a.hash==='#/exercises')||(first==='profiles'&&a.hash==='#/profile');if(matches)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+  for(const a of document.querySelectorAll('aside nav a')) {const matches=a.hash===`#/${first}`||(first==='workout'&&a.hash==='#/history')||(first==='plan'&&a.hash==='#/plans')||(first==='exercise'&&a.hash==='#/exercises')||(first==='profiles'&&a.hash==='#/profile');if(matches)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
 }
 function emptyProfile() {return head('Zacznij od swojego profilu')+`<section class="card empty"><h2>Witaj na trasie po siłę</h2><p>Dodaj profil, wybierz fazę i przygotuj plan. Wszystkie dane zapiszą się na tym urządzeniu, także podczas treningu offline.</p><div class="actions">${link('profile/new','Dodaj profil','button')}${button('demo','Wypróbuj dane DEMO')}${link('settings','Importuj kopię')}</div></section>`;}
 function startView() {
@@ -95,7 +99,7 @@ function profileForm(edit=false) {
 }
 function profileView() {
   const p=profile(),weights=state.weights.filter(r=>r.profile_id===p.id).sort((a,b)=>b.date.localeCompare(a.date));
-  return head(p.name,p.notes)+`<div class="actions">${link('profile/edit','Edytuj profil')}${link('profiles','Wszystkie profile')}</div><div class="grid"><form class="card" data-form="weight"><h2>Masa ciała</h2><p class="muted">Do obliczeń używany jest najnowszy pomiar dostępny na dzień treningu.</p>${field('date','Data',D.today(),'required','date')}${field('value','Masa ciała (kg)','','required inputmode="decimal" placeholder="np. 78,5"')}<small>Ponowny zapis tej samej daty aktualizuje pomiar.</small><div class="actions"><button type="submit">Zapisz pomiar</button></div></form><section class="card"><h2>Historia masy ciała</h2>${weights.length?`<ul class="list">${weights.map(r=>`<li class="row"><span>${esc(r.date)}</span><strong>${n(r.value)} kg</strong></li>`).join('')}</ul>`:'<p>Brak zapisanych pomiarów.</p>'}<p>Zaokrąglanie obciążeń: <strong>${n(p.rounding_step)} kg</strong></p></section></div>`;
+  return head(p.name,p.notes)+`<div class="actions">${link('profile/edit','Edytuj profil')}${link(`nutrition/${D.today()}/goals`,'Cele żywieniowe')}${link('profiles','Wszystkie profile')}</div><div class="grid"><form class="card" data-form="weight"><h2>Masa ciała</h2><p class="muted">Do obliczeń używany jest najnowszy pomiar dostępny na dzień treningu.</p>${field('date','Data',D.today(),'required','date')}${field('value','Masa ciała (kg)','','required inputmode="decimal" placeholder="np. 78,5"')}<small>Ponowny zapis tej samej daty aktualizuje pomiar.</small><div class="actions"><button type="submit">Zapisz pomiar</button></div></form><section class="card"><h2>Historia masy ciała</h2>${weights.length?`<ul class="list">${weights.map(r=>`<li class="row"><span>${esc(r.date)}</span><strong>${n(r.value)} kg</strong></li>`).join('')}</ul>`:'<p>Brak zapisanych pomiarów.</p>'}<p>Zaokrąglanie obciążeń: <strong>${n(p.rounding_step)} kg</strong></p></section></div>`;
 }
 function phaseSummary(phase) {
   if(phase.code==='CUSTOM') return `<p>${esc(phase.description)}</p><p class="muted">${esc(phase.source)}</p>`;
@@ -296,6 +300,7 @@ function settingsView() {
 }
 async function render() {
   if(!state) return;
+  if(stopCamera)closeNutritionCamera();
   const token=++routeToken;profileBar();
   const r=route(),screen=r[0]||'start';
   try {
@@ -304,6 +309,11 @@ async function render() {
     else if(screen==='profiles') app.innerHTML=profilesView();
     else if(screen==='profile') app.innerHTML=r[1]==='new'?profileForm():r[1]==='edit'&&profile()?profileForm(true):profile()?profileView():emptyProfile();
     else if(screen==='calendar') {preparedSchedule=null;app.innerHTML=calendarView(state,r,{esc,link,button,field,select,textarea,hidden,head});}
+    else if(screen==='nutrition'){
+      const catalog=await loadFoodCatalog();
+      if(token!==routeToken)return;
+      app.innerHTML=nutritionView(state,r,catalog,{esc,link,button,field,select,textarea,hidden,head});
+    }
     else if(screen==='plans') app.innerHTML=plansView();
     else if(screen==='ai-training') app.innerHTML=aiTrainingView();
     else if(screen==='plan') app.innerHTML=r[1]==='custom'?customPlanNewView():r[1]==='new'?planNewView(r[2]):r[2]==='add'?planAddView(r[1]):r[2]==='item'?itemEditView(r[1],r[3]):planView(r[1]);
@@ -320,6 +330,184 @@ async function render() {
   } catch(error) {app.innerHTML=head('Nie można otworzyć widoku')+`<p class="warning">${esc(error.message)}</p>`+link('start','Wróć na start');}
 }
 function rememberDraft() {const form=$('#set-form');if(form)drafts.save(Object.fromEntries(new FormData(form)),form.dataset.draftMode||'new');}
+let foodCatalogPromise;
+const searchFoodFacts=createFoodFacts(), pendingFoodFacts=new Map();
+let stopCamera,preparedMenu;
+function closeNutritionCamera(){
+  stopCamera?.();stopCamera=null;
+  const container=$('#nutrition-camera');if(container)container.hidden=true;
+}
+function loadFoodCatalog(){
+  return foodCatalogPromise??=fetch('./food-catalog.json').then(response=>{
+    if(!response.ok)throw Error('Nie można wczytać katalogu produktów.');
+    return response.json();
+  }).catch(error=>{foodCatalogPromise=null;throw error;});
+}
+async function showRecipeProducts(input){
+  const fieldset=input.closest('fieldset'),results=fieldset.querySelector('[data-recipe-results]');
+  const status=results.querySelector('[role=status]'),list=results.querySelector('ul'),query=input.value;
+  results.hidden=false;
+  fieldset.querySelector('[data-recipe-browse]').setAttribute('aria-expanded','true');
+  status.textContent='Wyszukiwanie…';
+  list.replaceChildren();
+  try{
+    const catalog=await loadFoodCatalog();
+    if(!input.isConnected||input.value!==query||results.hidden)return;
+    const products=N.findProducts(state,catalog,query);
+    list.replaceChildren(...products.slice(0,12).map(product=>{
+      const item=document.createElement('li'),pick=document.createElement('button');
+      pick.type='button';pick.className='secondary';pick.dataset.recipePick=product.id;
+      pick.textContent=[product.name,product.manufacturer,product.source].filter(Boolean).join(' · ');
+      item.append(pick);return item;
+    }));
+    status.textContent=products.length>12?`Wyniki: ${products.length}. Wpisz fragment nazwy, aby zawęzić listę.`
+      :products.length?'Wybierz produkt z listy.':'Brak pasujących produktów.';
+  }catch(error){status.textContent=error.message;}
+}
+async function submitNutrition(action,values,form){
+  const day=route()[1]||D.today(),path=`nutrition/${day}`;
+  if(action==='date'){go(`nutrition/${D.date(values.date)}`);return;}
+  if(action==='search'||action==='product-page'){
+    const section=values.section==='favorites'?'favorites':'products';
+    const order=['recent','frequent','favorite'].includes(values.order)?values.order:'name';
+    const page=action==='product-page'?D.integer(values.page,'Numer strony',1):1;
+    go(productListPath(day,section,values.query.trim(),order,page,values.letter,values.category));
+    return;
+  }
+  if(action==='journal-search'){
+    go(`${path}/journal/search/${encodeURIComponent(values.meal_type)}/${encodeURIComponent(values.query.trim()||' ')}`);
+    return;
+  }
+  if(action==='estimate'){
+    const result=N.estimateEnergy(values);
+    $('#nutrition-estimate').textContent=`BMR: ${Math.round(result.bmr)} kcal · TDEE: ${Math.round(result.tdee)} kcal · cel szacunkowy: ${Math.round(result.calculated)} kcal.`;
+    return;
+  }
+  if(action==='range'){
+    N.nutritionStatistics(state,values.start,values.end);
+    go(`${path}/stats/${values.start}/${values.end}/${encodeURIComponent(values.metric)}`);
+    return;
+  }
+  if(action==='csv'){
+    download(N.nutritionCSV(state,values.start,values.end),'text/csv;charset=utf-8',`zywienie-${values.start}-${values.end}.csv`);
+    return;
+  }
+  if(action==='ai-prompt'){
+    $('#nutrition-prompt').value=menuPrompt(values);
+    return;
+  }
+  if(action==='ai-preview'){
+    preparedMenu=null;
+    const preview=$('#nutrition-ai-preview');
+    preview.textContent='';
+    try{
+      const source=values.json.trim();
+      if(!source&&values.file?.size>MAX_MENU_BYTES)throw Error('Maksymalny rozmiar jadłospisu to 1 MB.');
+      const plan=parseMenu(source||(values.file?.size?await values.file.text():''));
+      const start=D.date(values.date),profileId=values.profile_id;
+      if(!state.profiles.some(p=>p.id===profileId))throw Error('Wybierz profil.');
+      const catalog=await loadFoodCatalog();
+      if(!form.isConnected)return;
+      preparedMenu={plan,start,profileId};
+      preview.innerHTML=menuPreview(state,catalog,plan,{start,profileId},{esc,link,hidden});
+    }catch(error){preview.innerHTML=`<p class="warning">${esc(error.message)}</p>`;}
+    return;
+  }
+  if(action==='ai-import'){
+    if(!preparedMenu)throw Error('Ponownie sprawdź podgląd jadłospisu.');
+    const {plan,start,profileId}=preparedMenu,catalog=await loadFoodCatalog(),products=new Map(),selected=new Set();
+    for(const [key,value] of Object.entries(values)){
+      if(/^day_\d+$/.test(key))selected.add(Number(key.slice(4)));
+      if(key.startsWith('match_')&&value)products.set(key.slice(6),`[${value}]`);
+    }
+    for(const [key,value] of Object.entries(values))if(key.startsWith('manual_')&&value.trim())products.set(key.slice(7),value.trim());
+    const result=await commit(s=>applyMenu(s,catalog,plan,{start,profileId,selected,products,saveRecipes:Boolean(values.recipes),keepMenu:Boolean(values.keep)}));
+    preparedMenu=null;
+    $('#nutrition-ai-preview').innerHTML=`<p class="info">Zapisano ${result.count} zaplanowanych wpisów. Do dopasowania: ${result.unmatched}.</p>${profileId===state.activeProfileId?link(`nutrition/${C.shift(start,Math.min(...selected)-1)}`,'Otwórz dziennik'):'<p>Przełącz profil, aby zobaczyć jego dziennik.</p>'}`;
+    return;
+  }
+  if(action==='online'){
+    closeNutritionCamera();
+    const results=$('#nutrition-online-results'),query=values.query.trim();
+    results.textContent='Wyszukiwanie…';
+    pendingFoodFacts.clear();
+    try{
+      const catalog=await loadFoodCatalog();
+      const local=/^\d+$/.test(query)?N.findProducts(state,catalog,query).filter(p=>p.barcode===query):[];
+      if(!local.length&&!navigator.onLine)throw Error('Brak internetu. Wyszukiwanie online jest niedostępne.');
+      const found=local.length?local:await searchFoodFacts(query);
+      if(!results.isConnected)return;
+      if(!local.length)for(const p of found)pendingFoodFacts.set(p.barcode,p);
+      results.innerHTML=onlineResults(found,day,query,{esc,field,hidden,link,select},Boolean(local.length));
+    }catch(error){
+      results.innerHTML=`<p class="warning">${esc(error.message)}</p>`+onlineResults([],day,query,{esc,link});
+    }
+    return;
+  }
+  if(action==='entry-delete'&&!confirm('Usunąć ten wpis z dziennika?'))return;
+  if(action==='archive'&&!confirm('Zarchiwizować produkt? Zapisane wpisy zachowają jego wartości.'))return;
+  const profileId=profile().id,catalog=await loadFoodCatalog();
+  const result=await commit(s=>{
+    if(s.activeProfileId!==profileId)throw Error('Profil został zmieniony. Spróbuj ponownie.');
+    if(action==='product')return N.saveProduct(s,values,values.id);
+    if(action==='online-save'){
+      const saved=pendingFoodFacts.get(values.barcode);
+      if(!saved)throw Error('Wyszukaj produkt ponownie.');
+      const units=saved.base_unit===values.base_unit?saved.units:{};
+      return N.saveProduct(s,{...values,source:saved.source,external_id:saved.external_id,units,default_amount:saved.base_unit===values.base_unit?saved.default_amount:100});
+    }
+    if(action==='favorite')return N.favorite(s,values.kind,values.id);
+    if(action==='archive')return N.archiveProduct(s,values.id);
+    if(action==='meal-type')return N.addMealType(s,values.name);
+    if(action==='meal-consumed')return N.consumeMeal(s,values.date,values.meal_type);
+    if(action==='goal')return N.saveGoal(s,values);
+    if(action==='day-type')return N.assignDayType(s,values.date,values.day_type);
+    if(action==='copy')return N.copyEntries(s,values);
+    if(action==='entry-status')return N.saveEntry(s,{status:values.status},null,values.id);
+    if(action==='entry-delete')return N.remove(s,'entries',values.id);
+    if(action==='resolve'){
+      const row=N.owned(s,'entries',values.id);
+      if(!row.snapshot.needs_product)throw Error('Składnik został już dopasowany.');
+      const product=N.resolveIngredient(s,catalog,values.product);
+      return N.saveEntry(s,{source_id:product.id},N.productSnapshot(product),values.id);
+    }
+    if(action==='entry'){
+      const snapshot=values.id?null:values.kind==='recipe'?N.recipeSnapshot(N.owned(s,'recipes',values.source_id)):N.productSnapshot(N.sourceProduct(s,catalog,values.source_id));
+      return N.saveEntry(s,values,snapshot,values.id);
+    }
+    if(action==='recipe'){
+      const prior=values.id?N.owned(s,'recipes',values.id):null;
+      const ingredients=values.from_meal?N.ingredientsFromMeal(s,values.date,values.from_meal)
+        :Object.entries(values).filter(([key,value])=>/^ingredient_\d+$/.test(key)&&value.trim()).map(([key,name])=>{
+          const suffix=key.slice('ingredient_'.length),amount=values['quantity_'+suffix],unit=values['unit_'+suffix];
+          const old=prior?.ingredients.find(i=>String(i.source_id??'')===values['previous_'+suffix]&&i.name===name.trim());
+          const chosen=values['chosen_'+suffix];
+          if(chosen||!old){
+            const product=chosen?N.sourceProduct(s,catalog,chosen):N.resolveIngredient(s,catalog,name);
+            return N.ingredientFromProduct(product,amount,unit);
+          }
+          const numeric=N.quantity(amount,'Ilość składnika',{min:0.000001});
+          const calculated=N.calculateEntry(old.snapshot,numeric,unit);
+          return {...old,amount:numeric,unit,values:calculated.values,grams:calculated.grams};
+        });
+      return N.saveRecipe(s,values,ingredients,values.id);
+    }
+    if(action==='batch'){
+      const selected=Object.entries(values).filter(([key,value])=>/^amount_\d+$/.test(key)&&value.trim());
+      if(!selected.length)throw Error('Wpisz ilość co najmniej jednego produktu.');
+      return selected.map(([key,amount])=>{
+        const product=N.sourceProduct(s,catalog,values[key.replace('amount_','product_')]);
+        return N.saveEntry(s,{...values,amount,unit:product.base_unit,source_id:product.id},N.productSnapshot(product));
+      });
+    }
+    throw Error('Nieznana czynność żywieniowa.');
+  });
+  if(action==='product'||action==='online-save')go(`${path}/products/results/${encodeURIComponent(result.name)}`);
+  else if(action==='recipe')go(`${path}/recipes`);
+  else if(action==='resolve')go(`nutrition/${result.date}/journal`);
+  else if(action==='entry'||action==='batch'||action==='copy')go(`nutrition/${values.date??values.to}/journal`);
+  else await render();
+}
 let workoutScrollFrame;
 function scrollWorkoutHeading() {
   cancelAnimationFrame(workoutScrollFrame);
@@ -355,7 +543,8 @@ document.addEventListener('submit',async event=>{
   if(kind==='set-save' && Date.now()-lastSetAt<500)return;
   saving=true;clearNotice();const submit=form.querySelector('button[type=submit]');if(submit)submit.disabled=true;
   try {
-    if(kind==='muscle-assignments') {
+    if(kind.startsWith('nutrition-'))await submitNutrition(kind.slice('nutrition-'.length),values,form);
+    else if(kind==='muscle-assignments') {
       const rows=Object.keys(M.GROUPS).filter(id=>values['muscle-'+id]).map(group=>({group,role:values['muscle-'+group],weight:values['muscle-weight-'+group]===''?null:Number(values['muscle-weight-'+group])}));
       await commit(s=>{const ex=D.byId(s.exercises,values.exercise_id);ex.muscles=M.assignments(rows);ex.muscle_options=M.options({unilateral:form.elements.unilateral.checked,count:values['muscle-count']});});render();notice('Zapisano przypisania dla kolejnych treningów.');
     }
@@ -490,6 +679,69 @@ document.addEventListener('submit',async event=>{
   finally {saving=false;if(submit?.isConnected)submit.disabled=false;}
 });
 document.addEventListener('click',async event=>{
+  if(event.target.closest('[data-nutrition-copy-prompt]')){
+    const output=$('#nutrition-prompt');
+    if(!output.value){notice('Najpierw przygotuj prompt.',true);return;}
+    try{await navigator.clipboard.writeText(output.value);notice('Skopiowano prompt.');}
+    catch{output.focus();output.select();notice('Skopiuj zaznaczony prompt ręcznie.');}
+    return;
+  }
+  const cameraButton=event.target.closest('[data-nutrition-camera],[data-nutrition-camera-stop]');
+  if(cameraButton){
+    closeNutritionCamera();
+    if(cameraButton.hasAttribute('data-nutrition-camera-stop'))return;
+    const container=$('#nutrition-camera'),status=$('#nutrition-camera-status'),form=cameraButton.form;
+    container.hidden=false;status.textContent='Oczekiwanie na dostęp do aparatu…';
+    stopCamera=scanBarcode(container.querySelector('video'),code=>{
+      status.textContent=`Odczytano kod ${code}.`;form.elements.query.value=code;form.requestSubmit();
+    },error=>{closeNutritionCamera();status.textContent=error.message;});
+    return;
+  }
+  const recipeButton=event.target.closest('[data-recipe-browse],[data-recipe-pick]');
+  if(recipeButton){
+    const fieldset=recipeButton.closest('fieldset'),input=fieldset.querySelector('[data-recipe-product]');
+    const browse=fieldset.querySelector('[data-recipe-browse]'),results=fieldset.querySelector('[data-recipe-results]');
+    if(recipeButton===browse){
+      if(results.hidden)await showRecipeProducts(input);
+      else {results.hidden=true;browse.setAttribute('aria-expanded','false');}
+    }else{
+      try{
+        const catalog=await loadFoodCatalog();
+        if(!input.isConnected)return;
+        const product=N.sourceProduct(state,catalog,recipeButton.dataset.recipePick),suffix=input.name.slice('ingredient_'.length);
+        input.value=product.name;
+        input.form.elements['chosen_'+suffix].value=product.id;
+        const units=input.form.elements['unit_'+suffix];
+        if(!N.entryUnits(product).some(([unit])=>unit===units.value))units.value=product.base_unit;
+        results.hidden=true;browse.setAttribute('aria-expanded','false');
+        input.form.elements['quantity_'+suffix].focus();
+      }catch(error){notice(error.message,true);}
+    }
+    return;
+  }
+  const ingredient=event.target.closest('[data-nutrition-add],[data-nutrition-remove]');
+  if(ingredient){
+    if(ingredient.hasAttribute('data-nutrition-remove'))ingredient.closest('fieldset').remove();
+    else {
+      const list=ingredient.form.querySelector('[data-nutrition-ingredients]');
+      if(list.children.length>=100){notice('Przepis może mieć maksymalnie 100 składników.',true);return;}
+      const template=ingredient.form.querySelector('template');
+      const index=Number(list.dataset.index??100)+1;
+      list.dataset.index=index;
+      const html=template.innerHTML.replaceAll('ROWINDEX',String(index))
+        .replace(/\b(id|for)="([^"]+)"/g,(_,attr,id)=>`${attr}="${id}-row${index}"`);
+      list.insertAdjacentHTML('beforeend',html);
+      list.lastElementChild.querySelector('[data-recipe-product]').focus();
+    }
+    return;
+  }
+  const amount=event.target.closest('[data-nutrition-amount]');
+  if(amount){
+    amount.form.elements.amount.value=amount.dataset.nutritionAmount;
+    amount.form.elements.unit.value=amount.dataset.nutritionUnit;
+    updateNutritionPreview(amount.form);
+    return;
+  }
   const el=event.target.closest('[data-action]');if(!el || el.disabled)return;const action=el.dataset.action;
   if(action==='adjust') {
     const input=$('#'+el.dataset.field),current=Number(input.value.replace(',','.'))||0;input.value=String(Math.max(0,Math.round((current+Number(el.dataset.delta))*100)/100));rememberDraft();return;
@@ -584,7 +836,30 @@ const exerciseNameInput='[data-form="exercise-create"] [name="name"],[data-form=
 document.addEventListener('invalid',event=>{
   if(event.target.matches(exerciseNameInput)&&event.target.validity.valueMissing)event.target.setCustomValidity('Podaj nazwę ćwiczenia.');
 },true);
+window.addEventListener('hashchange',()=>{closeNutritionCamera();pendingFoodFacts.clear();preparedMenu=null;});
+window.addEventListener('pagehide',closeNutritionCamera);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)closeNutritionCamera();});
 document.addEventListener('input',event=>{
+  if(event.target.matches('[data-recipe-product]')){
+    const input=event.target,suffix=input.name.slice('ingredient_'.length);
+    input.form.elements['chosen_'+suffix].value='';
+    showRecipeProducts(input);
+  }
+  if(event.target.closest('[data-form="nutrition-ai-preview"]')){
+    preparedMenu=null;
+    $('#nutrition-ai-preview').textContent='';
+  }
+  if(event.target.matches('[data-nutrition-lookup]')){
+    const input=event.target,value=input.value;
+    loadFoodCatalog().then(catalog=>{
+      if(!input.isConnected||input.value!==value)return;
+      const lookup={...state,activeProfileId:input.dataset.nutritionProfile||state.activeProfileId};
+      const options=value.trim().length<2?[]:N.findProducts(lookup,catalog,value).slice(0,20);
+      $('#nutrition-ingredients').replaceChildren(...options.map(p=>new Option(p.name,`${p.name} [${p.id}]`)));
+    }).catch(error=>notice(error.message,true));
+  }
+  const nutritionForm=event.target.closest('[data-form="nutrition-entry"]');
+  if(nutritionForm&&['amount','unit'].includes(event.target.name))updateNutritionPreview(nutritionForm);
   if(event.target.matches(exerciseNameInput))event.target.setCustomValidity('');
   if(event.target.matches('[data-form=plan-create] [name=name]'))event.target.form.dataset.nameEdited='true';
   if(event.target.closest('[data-form=ai-preview]')) {
@@ -616,7 +891,10 @@ document.addEventListener('change',async event=>{
 });
 window.addEventListener('hashchange',()=>{clearNotice();editingSet=null;formSetId=D.uid();render();app.focus({preventScroll:true});window.scrollTo(0,0);});
 changes.addEventListener('change',async()=>{
-  try {const newer=await readState();if(newer.revision===state.revision)return;state=newer;rememberDraft();render();notice('Dane zostały odświeżone po zapisie w drugiej karcie.');}catch(error){notice(error.message,true);}
+  try {const newer=await readState();if(newer.revision===state.revision)return;const sameProfile=newer.activeProfileId===state.activeProfileId;state=newer;rememberDraft();
+    if(!sameProfile||!$('[data-form="nutrition-ai-import"],[data-form="nutrition-resolve"]'))render();
+    notice('Dane zostały odświeżone po zapisie w drugiej karcie.');
+  }catch(error){notice(error.message,true);}
 });
 let installPrompt;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;if($('[data-action=install]'))$('[data-action=install]').hidden=false;});
